@@ -1013,39 +1013,38 @@ one pull request.
 | --- | ------ | -------- |
 | 13 | `[ssh] Add account aliases` | The SSH config for Secretive and `github-andonimichael` |
 | 14 | `[git] Choose the account by owner` | The URL rules in section 9.3 |
-| 15 | `[docs] Add the account list` | `docs/ACCOUNTS.md`, with no secrets |
 
 ### 15.5 Agents
 
 | # | Commit | Contents |
 | --- | ------ | -------- |
-| 16 | `[agents] Add shared instructions` | `AGENTS.md` and its links for Claude, Codex and Gemini |
-| 17 | `[agents] Add the workflow guide` | `WORKFLOW.md` |
-| 18 | `[agents] Add the commit message skill` | The skill and its links |
-| 19 | `[claude] Add settings and permissions` | Section 11.3 |
-| 20 | `[claude] Add the status line` | `statusline.py`, with worktree support |
-| 21 | `[codex] Add config and rules` | Section 11.4 |
+| 15 | `[agents] Add shared instructions` | `AGENTS.md` and its links for Claude, Codex and Gemini |
+| 16 | `[agents] Add the workflow guide` | `WORKFLOW.md` |
+| 17 | `[agents] Add the commit message skill` | The skill and its links |
+| 18 | `[claude] Add settings and permissions` | Section 11.3 |
+| 19 | `[claude] Add the status line` | `statusline.py`, with worktree support |
+| 20 | `[codex] Add config and rules` | Section 11.4 |
 
 ### 15.6 Editors
 
 | # | Commit | Contents |
 | --- | ------ | -------- |
-| 22 | `[formatters] Add the house style` | ruff and Prettier defaults |
-| 23 | `[zed] Add settings and keys` | Section 10 |
-| 24 | `[vscode] Add settings, keys and extensions` | Section 10 |
-| 25 | `[vim] Add the config` | `vimrc` |
-| 26 | `[rex] Add the config and appearance` | `init.lua`, font and theme |
+| 21 | `[formatters] Add the house style` | ruff and Prettier defaults |
+| 22 | `[zed] Add settings and keys` | Section 10 |
+| 23 | `[vscode] Add settings, keys and extensions` | Section 10 |
+| 24 | `[vim] Add the config` | `vimrc` |
+| 25 | `[rex] Add the config and appearance` | `init.lua`, font and theme |
 
 ### 15.7 Machine
 
 | # | Commit | Contents |
 | --- | ------ | -------- |
-| 27 | `[macos] Add system settings` | Section 12.1 |
-| 28 | `[services] Configure services` | Postgres and Redis at login, and the colima defaults |
-| 29 | `[backups] Skip build folders` | The Time Machine exclusions |
-| 30 | `[repositories] Clone missing repositories` | The clone script |
-| 31 | `[mise] Add doctor and update tasks` | Section 4.3 |
-| 32 | `[repository] Explain new machine setup` | The setup steps in the README |
+| 26 | `[macos] Add system settings` | Section 12.1 |
+| 27 | `[services] Configure services` | Postgres and Redis at login, and the colima defaults |
+| 28 | `[backups] Skip build folders` | The Time Machine exclusions |
+| 29 | `[repositories] Clone missing repositories` | The clone script |
+| 30 | `[mise] Add doctor and update tasks` | Section 4.3 |
+| 31 | `[repository] Explain new machine setup` | The setup steps in the README |
 
 ## 16. Out of Scope
 
