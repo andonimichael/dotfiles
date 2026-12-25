@@ -1,0 +1,19 @@
+completion_cache="$XDG_CACHE_HOME/zsh"
+mkdir -p "$completion_cache"
+autoload -Uz compinit
+compinit -d "$completion_cache/zcompdump"
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path "$completion_cache/completions"
+unset completion_cache
+
+# Without this, zsh picks vi key bindings because EDITOR is vim.
+bindkey -e
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[[3~' delete-char
+
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search

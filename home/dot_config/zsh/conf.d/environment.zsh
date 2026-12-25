@@ -1,0 +1,4 @@
+export EDITOR=vim
+export HOMEBREW_BUNDLE_FILE="$XDG_CONFIG_HOME/homebrew/Brewfile"
+export HOMEBREW_NO_ANALYTICS=1
+export RIPGREP_CONFIG_PATH="$XDG_CONFIG_HOME/ripgrep/config"
