@@ -1,0 +1,11 @@
+#!/bin/bash
+# Brewfile hash: {{ include "dot_config/homebrew/Brewfile" | sha256sum }}
+set -euo pipefail
+
+# Homebrew keeps its list of trusted third-party packages here instead of in ~/.homebrew.
+export XDG_CONFIG_HOME="$HOME/.config"
+
+# Without this, an install can also remove old versions and unused dependencies.
+export HOMEBREW_NO_INSTALL_CLEANUP=1
+
+/opt/homebrew/bin/brew bundle install --no-upgrade --file "$HOME/.config/homebrew/Brewfile"
