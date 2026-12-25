@@ -3,6 +3,9 @@
     email = andoni.m.garcia@gmail.com
 [url "git@github.com:"]
     insteadOf = https://github.com/
+[url "git@github-andonimichael:andonimichael/"]
+    insteadOf = https://github.com/andonimichael/
+    insteadOf = git@github.com:andonimichael/
 [init]
     defaultBranch = main
 [core]
