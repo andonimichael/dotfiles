@@ -586,18 +586,19 @@ moves to its own account adds a new name and changes nothing else.
 
 ```
 # ~/.ssh/config
-Host github-andonimichael
+Host github-andonimichael github.com
     HostName github.com
     User git
-    IdentityFile <public key path shown in Secretive>
+    IdentityFile ~/.ssh/github-andonimichael.pub
 
 Host *
-    IdentityAgent <Secretive agent socket>
+    IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
     IdentitiesOnly yes
     ForwardAgent no
     ControlMaster auto
-    ControlPath ~/.ssh/control-%r@%n
+    ControlPath ~/.ssh/control-%r@%n:%p
     ControlPersist 15m
+    ServerAliveInterval 15
 ```
 
 ```ini

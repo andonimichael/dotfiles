@@ -1,0 +1,18 @@
+# colima adds this line itself when it is missing.
+Include ~/.colima/ssh_config
+
+# Secretive holds the private key. The public key tells ssh which one to use.
+Host github-andonimichael github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/github-andonimichael.pub
+
+Host *
+    IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+    IdentitiesOnly yes
+    ForwardAgent no
+    ControlMaster auto
+    ControlPath ~/.ssh/control-%r@%n:%p
+    ControlPersist 15m
+    # Without this, commands hang on a shared connection that sleep or a network change has cut off.
+    ServerAliveInterval 15

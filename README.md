@@ -12,6 +12,17 @@ the two once on each machine:
 chezmoi init --source ~/code/projects/personal/dotfiles
 ```
 
+Git signs in to GitHub with a key that never leaves the Mac. Before the first apply, create a key named
+`github-andonimichael` in [Secretive](https://github.com/maxgoedjen/secretive), then save its public half and add it to
+GitHub:
+
+```sh
+export SSH_AUTH_SOCK=~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+mkdir -p -m 700 ~/.ssh
+ssh-add -L | grep github-andonimichael > ~/.ssh/github-andonimichael.pub
+gh ssh-key add ~/.ssh/github-andonimichael.pub --title "github-andonimichael-$(hostname -s)"
+```
+
 | Task | Command |
 | ---- | ------- |
 | Preview changes | `chezmoi diff` |
