@@ -41,7 +41,7 @@ and it never holds project conventions, which belong to a project template.
 | 8   | Added: Secretive, difftastic, DBeaver, Time Machine, dust, bat, ripgrep and Apple's `container` | Agreed | Each fills a gap found in the inventory |
 | 9   | No lazygit. Zed's git panel and Rex cover it | Agreed | Avoids a third git interface |
 | 10  | AWS profiles are a separate exercise | Agreed | Deserves its own deep design |
-| 11  | chezmoi runs in symlink mode | Agreed | Settings that apps edit themselves (Zed, Cursor, Claude) show up as git diffs to review |
+| 11  | chezmoi runs in symlink mode | Agreed | Settings that apps edit themselves (Zed, VS Code, Claude) show up as git diffs to review |
 | 12  | Three layers: machine, personal and project | Agreed | Each fact gets one home. This repository owns only the first two |
 | 13  | One personal `AGENTS.md` serves every agent. It holds the working agreements and the coding and testing standards shared by every repository | Agreed | Ends a dozen hand-copied repository files drifting apart, and starts from the newest version of the rules |
 | 14  | By default agents leave git to Andoni, who reads, stages and commits. They stage or commit when asked. Claude asks before every push, merge, rebase and pull request, and never force pushes | Agreed | A strong default, not a forced rule |
@@ -133,10 +133,8 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     ├── dot_claude/                         settings.json, statusline.py, symlink_CLAUDE.md
     ├── dot_codex/                          config.toml, rules/, symlink_AGENTS.md
     ├── dot_gemini/                         symlink_GEMINI.md
-    ├── dot_cursor/                         cli-config.json
     └── private_Library/Application Support/
-        ├── Cursor/User/                    settings.json, keybindings.json
-        └── Code/User/                      symlinks to Cursor's files
+        └── Code/User/                      settings.json, keybindings.json
 ```
 
 In symlink mode, chezmoi links every plain file and copies templates, scripts and private files. App-managed JSON files
@@ -156,7 +154,7 @@ missing and never pulls.
    `gh auth setup-git` cover HTTPS until then.
 5. `chezmoi init --source ~/code/projects/personal/dotfiles --apply andonimichael`. The scripts then run the Brewfile,
    `mise install`, the macOS settings and the Time Machine exclusions, and the clone script clones every repository.
-6. `mise run doctor` prints the manual steps that remain: Cursor user rules, the Time Machine destination, Touch ID for
+6. `mise run doctor` prints the manual steps that remain: the Time Machine destination, Touch ID for
    `sudo` and App Store sign-in.
 
 ### 4.2 Daily Operation
@@ -607,7 +605,7 @@ Host *
 | Code font | Fira Code Light (300), ligatures on, size 11, line height 1.4, with Menlo as fallback |
 | UI font | Size 14, weight 400 |
 | Terminal font | Fira Code, size 12 |
-| Theme | Zed uses Ayu Dark and Ayu Light, following the system appearance. Cursor and VS Code use Default Dark Modern |
+| Theme | Zed uses Ayu Dark and Ayu Light, following the system appearance. VS Code uses Default Dark Modern |
 | Line length | 120, with a ruler and soft wrap at 120 |
 | Indentation | 4 spaces for every language |
 | On save | Format, add a final newline and trim trailing whitespace, in every file |
@@ -638,7 +636,7 @@ Terraform and OpenTofu files use the 2 spaces their formatter enforces.
 
 The JetBrains keymap is the base in every editor, with these additions:
 
-| Key | Action | Zed | Cursor and VS Code |
+| Key | Action | Zed | VS Code |
 | --- | ------ | --- | ------------------ |
 | `cmd-alt-2` | Split the window | `pane::SplitRight` | `workbench.action.splitEditorToRightGroup` |
 | `cmd-alt-1` | Unsplit the window | `pane::JoinIntoNext` | `workbench.action.joinTwoGroups` |
@@ -647,10 +645,10 @@ The JetBrains keymap is the base in every editor, with these additions:
 
 ### 10.4 Per Editor
 
-- **Zed** is primary. `settings.json` and `keymap.json` implement the spec. Claude, Codex and Cursor are its agent
+- **Zed** is primary. `settings.json` and `keymap.json` implement the spec. Claude and Codex are its agent
   servers. basedpyright's own type checking is off, so mypy is the only type checker. `trust_all_worktrees` is off, and
   `~/code/projects` is trusted once per machine from Zed's trust prompt.
-- **Cursor and VS Code** share one `settings.json` and `keybindings.json`, with VS Code's files linked to Cursor's.
+- **VS Code** has its own `settings.json` and `keybindings.json`.
   Extensions come from `extensions.txt`: Ruff, Prettier, ESLint, mypy, Svelte, Expo, YAML, Docker, OpenTofu, LaTeX
   Workshop, Code Spell Checker, Claude Code and the IntelliJ keymap.
 - **Vim** moves to `~/.config/vim/vimrc`, which Vim 9.1 reads. It stays small because it is git's commit editor.
@@ -663,8 +661,7 @@ The JetBrains keymap is the base in every editor, with these additions:
 ### 11.1 Personal Instructions
 
 `~/.config/agents/AGENTS.md` holds the rules every agent follows in every repository. `~/.claude/CLAUDE.md`,
-`~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` are symlinks to it. Cursor keeps user rules inside the app, so `doctor`
-reminds you to paste them.
+`~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` are symlinks to it.
 
 ````markdown
 # Working Agreements
@@ -909,7 +906,6 @@ The location follows the session when it moves into a worktree.
 
 - **Codex:** `config.toml` and `rules/default.rules` are versioned. The `rules/` directory is owned by root today and
   needs its ownership fixed by hand.
-- **Cursor CLI:** `cli-config.json` is versioned with `attributeCommitsToAgent` and `attributePRsToAgent` set to false.
 - **Gemini:** only the `GEMINI.md` symlink.
 
 ### 11.5 Skills
@@ -959,10 +955,10 @@ None.
 
 Everything else was confirmed against documentation and source code. These need a live test during the build.
 
-1. Claude Code, Zed and Cursor keep their linked settings files after saving.
+1. Claude Code, Zed and VS Code keep their linked settings files after saving.
 2. Which instruction files Claude loads when it starts in a worktree.
 3. `rexw` and `rexc` sessions use each project's mise tools.
-4. Zed, Cursor and VS Code format with the project's tools, then with the house style.
+4. Zed and VS Code format with the project's tools, then with the house style.
 5. The global uv cooldown passes a project's own supply-chain check.
 6. `doctor` reports package drift without removing anything.
 7. Claude's ask and deny rules catch each command in section 11.3.
@@ -1017,28 +1013,27 @@ one pull request.
 | 19 | `[claude] Add settings and permissions` | Section 11.3 |
 | 20 | `[claude] Add the status line` | `statusline.py`, with worktree support |
 | 21 | `[codex] Add config and rules` | Section 11.4 |
-| 22 | `[cursor] Add command line settings` | `cli-config.json` |
 
 ### 15.6 Editors
 
 | # | Commit | Contents |
 | --- | ------ | -------- |
-| 23 | `[formatters] Add the house style` | ruff and Prettier defaults |
-| 24 | `[zed] Add settings and keys` | Section 10 |
-| 25 | `[cursor] Add settings, keys and extensions` | Shared with VS Code |
-| 26 | `[vim] Add the config` | `vimrc` |
-| 27 | `[rex] Add the config and appearance` | `init.lua`, font and theme |
+| 22 | `[formatters] Add the house style` | ruff and Prettier defaults |
+| 23 | `[zed] Add settings and keys` | Section 10 |
+| 24 | `[vscode] Add settings, keys and extensions` | Section 10 |
+| 25 | `[vim] Add the config` | `vimrc` |
+| 26 | `[rex] Add the config and appearance` | `init.lua`, font and theme |
 
 ### 15.7 Machine
 
 | # | Commit | Contents |
 | --- | ------ | -------- |
-| 28 | `[macos] Add system settings` | Section 12.1 |
-| 29 | `[services] Configure services` | Postgres and Redis at login, and the colima defaults |
-| 30 | `[backups] Skip build folders` | The Time Machine exclusions |
-| 31 | `[repositories] Clone missing repositories` | The clone script |
-| 32 | `[mise] Add doctor and update tasks` | Section 4.3 |
-| 33 | `[repository] Explain new machine setup` | The setup steps in the README |
+| 27 | `[macos] Add system settings` | Section 12.1 |
+| 28 | `[services] Configure services` | Postgres and Redis at login, and the colima defaults |
+| 29 | `[backups] Skip build folders` | The Time Machine exclusions |
+| 30 | `[repositories] Clone missing repositories` | The clone script |
+| 31 | `[mise] Add doctor and update tasks` | Section 4.3 |
+| 32 | `[repository] Explain new machine setup` | The setup steps in the README |
 
 ## 16. Out of Scope
 
