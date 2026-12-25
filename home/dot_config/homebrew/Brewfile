@@ -1,0 +1,127 @@
+# Core
+brew 'chezmoi'
+brew 'coreutils'
+brew 'gh'
+brew 'git'
+brew 'jq'
+brew 'mas'
+brew 'mise'
+brew 'tree'
+brew 'vim'
+brew 'watchman'
+brew 'wget'
+brew 'yq'
+
+# Search and view
+brew 'bat'
+brew 'difftastic'
+brew 'dust'
+brew 'ripgrep'
+
+# Shell
+brew 'fzf'
+brew 'zoxide'
+
+# Modern CLI
+brew 'btop'
+brew 'eza'
+brew 'fd'
+brew 'git-delta'
+brew 'gitleaks'
+brew 'hyperfine'
+brew 'shellcheck'
+brew 'shfmt'
+brew 'tlrc'
+brew 'xh'
+brew 'zsh-autosuggestions'
+brew 'zsh-syntax-highlighting'
+
+# Containers
+brew 'colima'
+brew 'container'
+brew 'docker'
+brew 'docker-buildx'
+brew 'docker-credential-helper'
+
+# Platforms
+brew 'awscli'
+brew 'buf'
+brew 'cloudflared'
+brew 'cocoapods'
+brew 'doppler'
+brew 'flyctl'
+brew 'k6'
+brew 'mobile-dev-inc/tap/maestro', trusted: true
+brew 'pscale'
+brew 'stripe/stripe-cli/stripe', trusted: true
+brew 'supabase'
+brew 'tailscale'
+
+# Databases
+brew 'postgresql@18', link: true
+brew 'redis'
+
+# Local AI
+brew 'ollama'
+
+# Backups
+brew 'asimov'
+
+# Editors
+cask 'sublime-text'
+cask 'visual-studio-code'
+cask 'zed'
+
+# Agents
+cask 'antigravity-cli'
+cask 'claude'
+cask 'claude-code'
+cask 'codex'
+brew 'opencode'
+
+# Development apps
+cask 'android-studio'
+cask 'dbeaver-community'
+cask 'ngrok'
+cask 'rex-app'
+cask 'secretive'
+
+# Documents
+cask 'adobe-acrobat-reader'
+cask 'mactex-no-gui'
+cask 'microsoft-office'
+cask 'obsidian'
+brew 'typst'
+
+# Everyday apps
+cask 'discord'
+cask 'flux-app'
+cask 'gimp'
+cask 'google-chrome'
+cask 'signal'
+cask 'slack'
+cask 'spotify'
+cask 'zoom'
+
+# Design and notes
+cask 'figma'
+cask 'heynote'
+
+# Fonts
+cask 'font-fira-code'
+cask 'font-fira-mono'
+cask 'font-inter'
+cask 'font-jetbrains-mono'
+cask 'font-philosopher'
+cask 'font-roboto'
+cask 'font-sf-mono'
+cask 'font-sf-pro'
+cask 'font-symbols-only-nerd-font'
+
+# App Store
+mas 'Developer', id: 640199958
+mas 'Keynote', id: 361285480
+mas 'Numbers', id: 361304891
+mas 'Pages', id: 361309726
+mas 'WhatsApp', id: 310633997
+mas 'Xcode', id: 497799835

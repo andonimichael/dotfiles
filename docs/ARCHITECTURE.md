@@ -208,14 +208,14 @@ Terraform) come from mise, never Homebrew ([section 6](#6-runtimes-and-supply-ch
 | Databases | postgresql@18, redis | Agreed |
 | Local AI | ollama | Agreed |
 | Backups | asimov (excludes dependency folders from Time Machine) | Agreed |
-| Editors | zed, cursor, visual-studio-code, sublime-text, devin-desktop (formerly Windsurf) | Agreed |
-| Agents | claude, codex | Agreed |
+| Editors | zed, visual-studio-code, sublime-text | Agreed |
+| Agents | antigravity-cli, claude, claude-code, codex, opencode | Agreed |
 | Development apps | rex-app, secretive, dbeaver-community, android-studio, ngrok | Agreed |
 | Documents | mactex-no-gui and typst ([section 5.3](#53-latex-and-typst)), adobe-acrobat-reader, microsoft-office, obsidian | Agreed |
 | Everyday apps | google-chrome, slack, discord, signal, zoom, spotify, flux-app, gimp | Agreed |
 | Design and notes | figma, heynote | Agreed |
 | Fonts | [Section 5.2](#52-fonts) | Agreed |
-| App Store | Developer (640199958), Keynote (409183694), Numbers (409203825), Pages (409201541), WhatsApp (310633997), Xcode (497799835) | Agreed |
+| App Store | Developer (640199958), Keynote (361285480), Numbers (361304891), Pages (361309726), WhatsApp (310633997), Xcode (497799835) | Agreed |
 
 ### 5.2 Fonts
 
@@ -249,10 +249,12 @@ installed beside it as the modern alternative for new documents.
 | intellij-idea-ce, pycharm-ce and their settings | Discontinued, apps already gone |
 | adobe-creative-cloud | Not wanted |
 | 1Blocker | Not wanted |
-| Antigravity | Not wanted |
+| antigravity (desktop app) | Not wanted. Only its command line tool is installed |
 | authy | Not wanted |
 | sequel-pro | Abandoned. Replaced by DBeaver |
-| grok-build-app, flux (old cask) | Gone or duplicated |
+| devin-desktop (formerly Windsurf) | Not wanted |
+| grok-build-app (formerly Cursor) | Not wanted |
+| flux (old cask) | Duplicated |
 | mysql, mysql@8.4, mongodb-community | No current repository uses them |
 | mactex | Replaced by mactex-no-gui |
 
