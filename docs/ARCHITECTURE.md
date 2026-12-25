@@ -126,7 +126,7 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     │   ├── ripgrep/config
     │   ├── gh/config.yml
     │   └── agents/                         AGENTS.md, WORKFLOW.md, skills/
-    ├── dot_npmrc                           release cooldown for npm
+    ├── private_dot_npmrc                   release cooldown for npm, copied so a login token never lands here
     ├── dot_prettierrc                      house style for projects without a config
     ├── dot_colima/_templates/default.yaml
     ├── private_dot_ssh/config
@@ -134,7 +134,7 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     ├── dot_codex/                          config.toml, rules/, symlink_AGENTS.md
     ├── dot_gemini/                         symlink_GEMINI.md
     ├── dot_cursor/                         cli-config.json
-    └── Library/Application Support/
+    └── private_Library/Application Support/
         ├── Cursor/User/                    settings.json, keybindings.json
         └── Code/User/                      symlinks to Cursor's files
 ```
