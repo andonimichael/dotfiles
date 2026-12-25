@@ -30,3 +30,231 @@ svc() {
         ;;
     esac
 }
+
+gwa() {
+    local main_checkout worktree
+    main_checkout=$(_find_main_checkout) || return
+    worktree=$(_get_worktree_path "$main_checkout" "$1") || return
+
+    if [[ -e "$worktree/.git" && -e "$worktree/mise.local.toml" ]]; then
+        cd "$worktree"
+        return
+    fi
+
+    if [[ ! -e "$worktree/.git" ]]; then
+        _create_worktree "$main_checkout" "$worktree" "andoni/$1" || return
+    fi
+
+    _link_claude_files "$main_checkout" "$worktree"
+    if ! (cd -q "$worktree" && _install_project); then
+        print -ru2 -- "The install failed. Run gwa $1 to try again."
+        cd "$worktree"
+        return 1
+    fi
+
+    # The port file marks a finished setup, so it comes last.
+    _write_port_offset "$main_checkout" "$worktree" "$1"
+    cd "$worktree"
+}
+
+claudew() {
+    gwa "$1" && claude
+}
+
+rexw() {
+    _open_rex_session "$1"
+}
+
+rexc() {
+    _open_rex_session "$1" --interactive -- claude
+}
+
+gwo() {
+    local worktrees worktree
+    worktrees=$(_list_worktrees) || return
+    worktree=$(fzf <<<"$worktrees") || return
+    cd "$worktree"
+}
+
+gwrm() {
+    local main_checkout worktree personal_files
+    main_checkout=$(_find_main_checkout) || return
+    worktree=$(_get_worktree_path "$main_checkout" "$1") || return
+
+    if [[ -e "$worktree/.git" ]]; then
+        # Commits that are not on a branch would disappear with the worktree.
+        if ! git -C "$worktree" symbolic-ref --quiet HEAD >/dev/null; then
+            print -ru2 -- "$worktree is not on a branch. Finish its rebase or create a branch for its commits first."
+            return 1
+        fi
+
+        personal_files=$(_list_personal_files "$main_checkout" "$worktree") || return
+        if [[ -n "$personal_files" ]]; then
+            print -ru2 -- "Move or delete these ignored files in $worktree first:"
+            print -ru2 -- "$personal_files"
+            return 1
+        fi
+
+        # git skips its check for untracked files when a repository hides them.
+        git -C "$main_checkout" -c status.showUntrackedFiles=normal worktree remove "$worktree" || return
+        if [[ ! -d "$PWD" ]]; then
+            cd "$main_checkout"
+        fi
+    fi
+
+    _delete_merged_branch "andoni/$1"
+}
+
+_find_main_checkout() {
+    local git_directory
+    git_directory=$(git rev-parse --path-format=absolute --git-common-dir) || return
+
+    if [[ "${git_directory:t}" != .git ]]; then
+        print -u2 'This repository has no main checkout.'
+        return 1
+    fi
+
+    print -r -- "${git_directory:h}"
+}
+
+_get_worktree_path() {
+    local main_checkout=$1 name=$2
+    if ! git check-ref-format --branch "andoni/$name" &>/dev/null; then
+        print -ru2 -- "\"$name\" is not a valid worktree name."
+        return 1
+    fi
+
+    print -r -- "$main_checkout/.claude/worktrees/$name"
+}
+
+_list_worktrees() {
+    local worktrees
+    worktrees=$(git worktree list --porcelain) || return
+    sed -n 's/^worktree //p' <<<"$worktrees"
+}
+
+_create_worktree() {
+    local main_checkout=$1 worktree=$2 branch=$3
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+        git -C "$main_checkout" worktree add "$worktree" "$branch"
+        return
+    fi
+
+    git fetch origin || return
+
+    if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+        git -C "$main_checkout" worktree add --track -b "$branch" "$worktree" "origin/$branch"
+        return
+    fi
+
+    # Tracking origin/main would stop the first push from creating the branch on origin.
+    git -C "$main_checkout" worktree add --no-track -b "$branch" "$worktree" origin/main
+}
+
+_write_port_offset() {
+    local main_checkout=$1 worktree=$2 name=$3
+    local -a worktrees=("${(@f)$(_list_worktrees)}")
+    local -a taken_offsets=($(sed -n "s/^WORKTREE_PORT_OFFSET = '\(.*\)'$/\1/p" /dev/null ${^worktrees}/mise.local.toml(N)))
+    local checksum=$(print -rn -- "${main_checkout:t}/$name" | cksum | cut -d ' ' -f 1)
+    local -i offset=$((100 * (1 + checksum % 99)))
+
+    while (($#taken_offsets < 99 && $taken_offsets[(Ie)$offset])); do
+        offset=$((offset % 9900 + 100))
+    done
+
+    print -r -- "[env]
+WORKTREE_PORT_OFFSET = '$offset'" >"$worktree/mise.local.toml"
+}
+
+_link_claude_files() {
+    local main_checkout=$1 worktree=$2 file
+    for file in CLAUDE.md settings.local.json; do
+        if [[ -e "$main_checkout/.claude/$file" && ! -e "$worktree/.claude/$file" ]]; then
+            mkdir -p "$worktree/.claude"
+            ln -s "$main_checkout/.claude/$file" "$worktree/.claude/$file"
+        fi
+    done
+}
+
+_list_personal_files() {
+    local main_checkout=$1 worktree=$2 ignored matches files file
+    ignored=$(git -C "$worktree" status --porcelain -z --untracked-files=all --ignored=matching) || return
+    local -a paths=(${${(M)${(0)ignored}:#'!! '*}#'!! '})
+    if (($#paths == 0)); then
+        return
+    fi
+
+    # An empty work tree hides the project's own .gitignore files, so only personal patterns match. The added name makes
+    # git treat a folder as a folder.
+    matches=$(print -rN -- ${paths/%\//\/x} | git -C /var/empty --git-dir="$main_checkout/.git" --work-tree=/var/empty check-ignore -z --no-index --stdin)
+    if (($? > 1)); then
+        return 1
+    fi
+
+    paths=(${${(0)matches}/%\/x/\/})
+    if (($#paths == 0)); then
+        return
+    fi
+
+    files=$(git -C "$worktree" ls-files -z --others --ignored --exclude-from="$XDG_CONFIG_HOME/git/ignore" --exclude='!.DS_Store' -- ":(literal)"${^paths}) || return
+    for file in ${(0)files}; do
+        if ! _is_worktree_setup_file "$main_checkout" "$worktree" "$file"; then
+            print -r -- "$file"
+        fi
+    done
+}
+
+_is_worktree_setup_file() {
+    local main_checkout=$1 worktree=$2 file=$3
+    case "$file" in
+    mise.local.toml) [[ "$(<"$worktree/$file")" == $'[env]\nWORKTREE_PORT_OFFSET = \''<->\' ]] ;;
+    .claude/CLAUDE.md | .claude/settings.local.json) [[ "$(readlink "$worktree/$file")" == "$main_checkout/$file" ]] ;;
+    *) return 1 ;;
+    esac
+}
+
+_install_project() {
+    mise install || return
+
+    if mise tasks info install &>/dev/null; then
+        mise run install
+        return
+    fi
+
+    if [[ -e pnpm-lock.yaml ]]; then
+        mise exec -- pnpm install || return
+    fi
+
+    if [[ -e uv.lock ]]; then
+        mise exec -- uv sync || return
+    fi
+}
+
+_open_rex_session() {
+    local name=$1 main_checkout worktree
+    main_checkout=$(_find_main_checkout) || return
+    worktree=$(gwa "$name" >&2 && print -r -- "$PWD") || return
+    rex new "${main_checkout:t}/$name" --cwd "$worktree" "${@:2}"
+}
+
+_delete_merged_branch() {
+    local branch=$1 pull_request_commits merged_commit
+    if ! git show-ref --verify --quiet "refs/heads/$branch"; then
+        print -r -- "There is no $branch branch to delete."
+        return
+    fi
+
+    local reason='it has commits that are not in a merged pull request'
+    pull_request_commits=$(gh pr list --head "$branch" --base main --state merged --json headRefOid --jq '.[].headRefOid') ||
+        reason='its pull request could not be checked'
+
+    # Merging by rebase changes the hashes, so compare with the commit GitHub merged. Later commits then keep the branch.
+    for merged_commit in origin/main ${(f)pull_request_commits}; do
+        if git merge-base --is-ancestor "refs/heads/$branch" "$merged_commit" 2>/dev/null; then
+            git branch -D "$branch"
+            return
+        fi
+    done
+
+    print -r -- "Kept $branch because $reason."
+}
