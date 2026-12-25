@@ -1,0 +1,32 @@
+[user]
+    name = Andoni Michael Garcia
+    email = andoni.m.garcia@gmail.com
+[url "git@github.com:"]
+    insteadOf = https://github.com/
+[init]
+    defaultBranch = main
+[core]
+    editor = vim
+    # delta is missing until Homebrew installs it, and in apps that do not know Homebrew's path.
+    pager = "if command -v delta >/dev/null; then delta; else less; fi"
+    fsmonitor = true
+    untrackedCache = true
+[interactive]
+    diffFilter = "if command -v delta >/dev/null; then delta --color-only; else cat; fi"
+[alias]
+    dft = -c diff.external=difft diff
+    lg = log --graph --format='%C(auto)%h%Creset %s%C(auto)%d%Creset %C(green)%ar%Creset %C(blue)%an%Creset'
+    lga = lg --exclude=refs/stash --all
+[pull]
+    rebase = true
+[merge]
+    ff = only
+    conflictStyle = zdiff3
+[diff]
+    algorithm = histogram
+[rerere]
+    enabled = true
+[fetch]
+    prune = true
+[push]
+    autoSetupRemote = true

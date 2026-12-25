@@ -1,0 +1,18 @@
+# Agents
+.claude/
+
+# Editors
+.idea/
+.vscode/
+
+# Local environment
+.env
+.env.*
+!.env.example
+mise.local.toml
+
+# macOS
+.DS_Store
+
+# Private notes
+.docs/

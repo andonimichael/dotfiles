@@ -432,6 +432,7 @@ The config moves to `~/.config/git/config`, and `~/.gitignore` merges into `~/.c
 | `user.email` | `andoni.m.garcia@gmail.com` | Links commits to the GitHub account |
 | `init.defaultBranch` | `main` | Kept |
 | `url.git@github-<account_name>:<account_name>/.insteadOf` | Both GitHub URL forms for that owner | Picks the right account and key ([section 9.3](#93-ssh-keys)) |
+| `url.git@github.com:.insteadOf` | `https://github.com/` | Kept. GitHub always uses SSH |
 | `core.editor` | `vim` | Kept |
 | `pull.rebase` | `true` | Kept. Pulls rebase instead of merging |
 | `merge.ff` | `only` | `git merge` can only fast-forward, so a merge commit can never be created by accident |
@@ -454,14 +455,23 @@ The global ignore holds only what is personal to this machine: the operating sys
 environment and private notes.
 
 ```gitignore
-.DS_Store
+# Agents
+.claude/
+
+# Editors
 .idea/
 .vscode/
-.claude/
+
+# Local environment
 .env
 .env.*
 !.env.example
 mise.local.toml
+
+# macOS
+.DS_Store
+
+# Private notes
 .docs/
 ```
 
