@@ -1,0 +1,7 @@
+sourceDir = '~/code/projects/personal/dotfiles'
+mode = 'symlink'
+
+# chezmoi's default pull uses autostash, which unstages work that is already staged.
+[update]
+command = 'git'
+args = ['pull', '--rebase', '--no-autostash']

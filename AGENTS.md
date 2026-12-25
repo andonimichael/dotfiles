@@ -1,0 +1,25 @@
+# Dotfiles
+
+Rules for agents working on this repository. The approved design is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Read
+it before you change anything, and ask before you depart from it.
+
+## Safety
+
+- **Never apply to the real home directory.** Only Andoni runs `chezmoi init`, `chezmoi apply` and `chezmoi update`
+  there.
+- **Test in a temporary home.** Run chezmoi with an empty environment and a new `HOME` to protect the real one.
+- **Treat linked files as live.** chezmoi links plain files into the home directory, so an edit in the main checkout
+  takes effect at once. Work in a worktree.
+- **Never add secrets.** This includes tokens, keys, recovery codes and app settings that contain them.
+
+## Files
+
+- **Put only home directory files in `home/`.** Everything else about the repository stays outside it.
+- **Prefer plain files.** Use a template only when the content must differ between machines or be computed.
+- **Keep project conventions out.** This repository configures the machine and how agents work with Andoni.
+
+## Scripts
+
+- **Make every script safe to run twice.**
+- **Keep template actions inside comments in `.sh.tmpl` files.** The file then stays valid shell for shellcheck and
+  shfmt.
