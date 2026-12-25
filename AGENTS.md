@@ -8,6 +8,16 @@ it before you change anything, and ask before you depart from it.
 - **Never apply to the real home directory.** Only Andoni runs `chezmoi init`, `chezmoi apply` and `chezmoi update`
   there.
 - **Test in a temporary home.** Run chezmoi with an empty environment and a new `HOME` to protect the real one.
+  The dry run renders every template, including the scripts, and runs no script.
+
+  ```sh
+  chezmoi=$(mise which chezmoi)
+  temporary_home=$(mktemp -d)
+  env -i HOME="$temporary_home" "$chezmoi" init --source "$PWD"
+  env -i HOME="$temporary_home" "$chezmoi" apply --source "$PWD" --dry-run
+  env -i HOME="$temporary_home" "$chezmoi" apply --source "$PWD" --exclude scripts
+  ```
+
 - **Treat linked files as live.** chezmoi links plain files into the home directory, so an edit in the main checkout
   takes effect at once. Work in a worktree.
 - **Never add secrets.** This includes tokens, keys, recovery codes and app settings that contain them.

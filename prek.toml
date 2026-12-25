@@ -1,0 +1,23 @@
+#:schema https://www.schemastore.org/prek.json
+minimum_prek_version = '0.6.1'
+
+[update]
+cooldown_days = 5
+
+[[repos]]
+repo = 'builtin'
+hooks = [
+    { id = 'check-json' },
+    { id = 'check-toml' },
+]
+
+# Local hooks run the versions pinned in mise.toml.
+[[repos]]
+repo = 'local'
+hooks = [
+    { id = 'shellcheck', name = 'shellcheck', language = 'system', entry = 'mise exec -- shellcheck', files = '\.sh(\.tmpl)?$' },
+    { id = 'shfmt', name = 'shfmt', language = 'system', entry = 'mise exec -- shfmt --write --indent 4', files = '\.sh(\.tmpl)?$' },
+    # shellcheck does not support zsh, and shfmt cannot recognize zsh from chezmoi's file names.
+    { id = 'shfmt-zsh', name = 'shfmt (zsh)', language = 'system', entry = 'mise exec -- shfmt --write --indent 4 --language-dialect zsh', files = '\.zsh$|(^|/)dot_z(shenv|profile|shrc)$' },
+    { id = 'gitleaks', name = 'gitleaks', language = 'system', entry = 'mise exec -- gitleaks git --pre-commit --staged --redact --verbose --no-banner', pass_filenames = false, always_run = true },
+]

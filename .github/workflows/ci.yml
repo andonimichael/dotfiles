@@ -1,0 +1,38 @@
+name: Continuous Integration
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.12
+      - name: Run the hooks
+        run: mise exec -- prek run --all-files --show-diff-on-failure
+      # The gitleaks hook reads only staged changes, and CI has none.
+      - name: Scan the history for secrets
+        run: mise exec -- gitleaks git --redact --verbose --no-banner
+      - name: Apply to a temporary home
+        run: |
+          chezmoi=$(mise which chezmoi)
+          temporary_home=$(mktemp -d)
+          env -i HOME="$temporary_home" "$chezmoi" init --source "$GITHUB_WORKSPACE"
+          env -i HOME="$temporary_home" "$chezmoi" apply --source "$GITHUB_WORKSPACE" --dry-run
+          env -i HOME="$temporary_home" "$chezmoi" apply --source "$GITHUB_WORKSPACE" --exclude scripts
