@@ -659,7 +659,8 @@ The JetBrains keymap is the base in every editor, with these additions:
 
 - **Zed** is primary. `settings.json` and `keymap.json` implement the spec. Claude and Codex are its agent
   servers. basedpyright's own type checking is off, so mypy is the only type checker. `trust_all_worktrees` is off, and
-  `~/code/projects` is trusted once per machine from Zed's trust prompt.
+  `~/code/projects` is trusted once per machine from Zed's trust prompt. The git panel shows staged and unstaged files
+  separately, in a tree (`git_panel` with `group_by` set to `staging` and `tree_view` on).
 - **VS Code** has its own `settings.json` and `keybindings.json`.
   Extensions come from `extensions.txt`: Ruff, Prettier, ESLint, mypy, Svelte, Expo, YAML, Docker, OpenTofu, LaTeX
   Workshop, Code Spell Checker, Claude Code and the IntelliJ keymap.
