@@ -1,0 +1,12 @@
+[settings]
+minimum_release_age = '5d'
+trusted_config_paths = ['~/code/projects']
+
+[tools]
+node = 'lts'
+pnpm = 'latest'
+uv = 'latest'
+java = 'temurin-17'
+opentofu = 'latest'
+terraform = 'latest'
+'npm:eas-cli' = 'latest'
