@@ -381,7 +381,8 @@ aliases in section 7.2.
 
 - **`dp <config> <command>`** runs `doppler run` with the project set up for the current directory instead of a
   hard-coded project.
-- **`svc start|stop|status <service>`** wraps `brew services` for Postgres, Redis and Ollama.
+- **`svc start|persist|stop|status <service>`** wraps `brew services` for Postgres, Redis and Ollama. `persist` also
+  starts the service at every login.
 - **Worktree helpers:** `gwa`, `claudew`, `rexw`, `rexc`, `gwo` and `gwrm`, specified in
   [section 8.4](#84-worktrees).
 
