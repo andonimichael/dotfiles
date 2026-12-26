@@ -933,8 +933,10 @@ The location follows the session when it moves into a worktree.
 ### 11.5 Skills
 
 Personal skills live in `~/.config/agents/skills/`, linked into `~/.claude/skills/` and `~/.codex/skills/`.
+They are also linked into `~/.gemini/config/skills/` for Antigravity. OpenCode reads `~/.claude/skills/`.
 
-- `commit-message` reads the staged diff and drafts a message in the house style. It prints and never commits.
+- `commit-message` writes messages in the house style for the staged files, everything uncommitted or a set of work. It
+  splits work into self-contained commits and lists the files for each. It only writes messages.
 - More skills are added only when a repeated request shows the need.
 
 ## 12. macOS, Services and Backups
