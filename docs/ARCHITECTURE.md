@@ -84,6 +84,7 @@ and it never holds project conventions, which belong to a project template.
 
 The global instructions hold every rule that applies everywhere, and a repository's own instructions win over them. A
 repository's `AGENTS.md` and its local `.claude/CLAUDE.md`, which is never committed, hold only what is specific to it.
+Its `.claude/` folder can also hold committed settings, skills, agents and rules.
 
 ## 3. Repository Layout
 
@@ -457,7 +458,11 @@ environment and private notes.
 
 ```gitignore
 # Agents
-.claude/
+**/.claude/CLAUDE.md
+**/.claude/agent-memory-local/
+**/.claude/settings.local.json
+**/.claude/worktrees/
+CLAUDE.local.md
 
 # Editors
 .idea/
@@ -506,7 +511,7 @@ checkout being reviewed.
 
 **Location:** `<repository>/.claude/worktrees/<name>`, the same place Claude Code's built-in `--worktree` uses.
 
-- `.claude/` is ignored globally.
+- `.claude/worktrees/` is ignored globally.
 - mise trusts every path under `~/code/projects`.
 - `gwa` links the main checkout's local `.claude/CLAUDE.md` and `.claude/settings.local.json` into each worktree.
 

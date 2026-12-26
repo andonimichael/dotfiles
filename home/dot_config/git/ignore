@@ -1,5 +1,9 @@
 # Agents
-.claude/
+**/.claude/CLAUDE.md
+**/.claude/agent-memory-local/
+**/.claude/settings.local.json
+**/.claude/worktrees/
+CLAUDE.local.md
 
 # Editors
 .idea/

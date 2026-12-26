@@ -191,12 +191,13 @@ _list_personal_files() {
         return 1
     fi
 
-    paths=(${${(0)matches}/%\/x/\/})
+    # A project that ignores .claude/ itself can still have personal files in it.
+    paths=(${${(0)matches}/%\/x/\/} ${(M)paths:#(|*/).claude/*})
     if (($#paths == 0)); then
         return
     fi
 
-    files=$(git -C "$worktree" ls-files -z --others --ignored --exclude-from="$XDG_CONFIG_HOME/git/ignore" --exclude='!.DS_Store' -- ":(literal)"${^paths}) || return
+    files=$(git -C "$worktree" ls-files -z --others --ignored --exclude-from="$XDG_CONFIG_HOME/git/ignore" --exclude=.claude/ --exclude='!.DS_Store' -- ":(literal)"${^paths}) || return
     for file in ${(0)files}; do
         if ! _is_worktree_setup_file "$main_checkout" "$worktree" "$file"; then
             print -r -- "$file"
