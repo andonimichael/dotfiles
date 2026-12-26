@@ -679,7 +679,8 @@ The JetBrains keymap is the base in every editor, with these additions:
 ### 11.1 Personal Instructions
 
 `~/.config/agents/AGENTS.md` holds the rules every agent follows in every repository. `~/.claude/CLAUDE.md`,
-`~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` are symlinks to it.
+`~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` are symlinks to it. Antigravity reads `~/.gemini/GEMINI.md` and OpenCode
+reads `~/.claude/CLAUDE.md`, so neither needs a link of its own.
 
 ````markdown
 # Working Agreements
@@ -729,17 +730,19 @@ These rules apply in every repository. A repository's own instructions add to th
   `[python-core]`, or `[repository]` for root configuration and docs. A change that spans two modules becomes two
   commits.
 - **Keep history linear.** Rebase and never merge.
-- **Never commit `.claude/`.**
+- **Share only project settings from `.claude/`.** Commit its settings, hooks, skills, agents and rules. Never commit
+  `CLAUDE.local.md`, `.claude/CLAUDE.md`, `.claude/settings.local.json` or `.claude/worktrees/`.
 
 ## Building
 
 - **Read the code first.** Find similar code in the repository and follow its patterns.
 - **Use subagents to explore, write and run code.** They follow these same rules, and you own the result.
 - **Verify before you use it.** Check commands, flags and APIs in the help, docs or source.
-- **Validate everything.** A task ends only when tests, linting, formatting and type checking all pass. Run them again
-  after a hook changes a file. Report anything that failed or was skipped.
+- **Validate everything.** A task ends only when tests, linting, formatting and type checking all pass. Report anything
+  that failed or was skipped.
 - **Get a clean review before mine.** A new subagent with no shared context reviews every change set. Never use a fork.
-  Use the arxitect reviewers for architecture and API changes. Fix what they find, then hand the work to me.
+  Use the arxitect reviewers for architecture and API changes. Report everything that they find and fix findings you
+  agree with. Report everything to me though.
 - **Update the docs** in the same change as the code.
 
 ## Code
@@ -759,7 +762,7 @@ These rules apply in every repository. A repository's own instructions add to th
   compatibility shims or support for a hypothetical future.
 - **Design for low coupling.** Prefer composition, immutability and small helpers.
 - **Accept general types and return specific ones.** Callers get flexibility going in and detail coming out.
-- **Keep business logic on the server.** The server owns rules, prices and permissions. Apps only display the results.
+- **Keep business logic on the server.** The server owns rules, logic, and permissions. Apps display the results.
 - **Follow each language's own conventions.** Use its idioms, naming style and standard features before inventing your
   own.
 - **Name intermediate results.** Never nest one call inside another when a named value reads better.
@@ -786,7 +789,8 @@ These rules apply in every repository. A repository's own instructions add to th
 - **Mark overrides with `@override`.**
 - **Cover every case in a match.** End it with `assert_never` so a new case fails type checking.
 - **Use absolute imports, at the top of the file.**
-- **Importing a module only defines it.** It never reads the environment, opens a connection or starts work.
+- **Importing a module only defines it.** Imports are cheap and re-runnable. They should never read the environment,
+  open a connection or start work.
 - **Use uv, ruff, strict mypy and pytest.**
 
 ## TypeScript
