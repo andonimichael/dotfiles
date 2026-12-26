@@ -836,7 +836,7 @@ New private repositories keep only project-specific rules in their `AGENTS.md`. 
 - **Review loop:**
   1. The agent implements with tests and runs every check until it passes.
   2. A clean subagent reviews the change set. The arxitect reviewers review architecture and API changes.
-  3. The agent fixes what they find and hands off with a summary and a suggested commit message.
+  3. The agent reports every finding, fixes the ones it agrees with and hands off with a summary and a suggested commit message.
   4. Andoni reviews and stages while reviewing.
   5. Andoni commits, or asks the agent to.
 - **Linear history:** trunk-based, rebase only, never a merge commit. Landing follows
