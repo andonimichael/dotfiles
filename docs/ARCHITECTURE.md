@@ -859,7 +859,33 @@ New private repositories keep only project-specific rules in their `AGENTS.md`. 
             "Bash(git merge *)",
             "Bash(git rebase *)",
             "Bash(gh pr create *)",
-            "Bash(gh pr merge *)"
+            "Bash(gh pr merge *)",
+            "Bash(rm -r*)",
+            "Bash(rm -R*)",
+            "Bash(rm -f*)",
+            "Bash(rm * -r*)",
+            "Bash(rm * -R*)",
+            "Bash(rm * -f*)",
+            "Bash(rm *--recursive*)",
+            "Bash(rm *--force*)",
+            "Bash(pnpm add *)",
+            "Bash(pnpm * add *)",
+            "Bash(pnpm dlx *)",
+            "Bash(pnpx *)",
+            "Bash(npm install *)",
+            "Bash(npm i *)",
+            "Bash(npm add *)",
+            "Bash(npm exec *)",
+            "Bash(npm x *)",
+            "Bash(npx *)",
+            "Bash(uv add *)",
+            "Bash(uv pip install *)",
+            "Bash(uv tool install *)",
+            "Bash(uv tool run *)",
+            "Bash(uvx *)",
+            "Bash(poetry add *)",
+            "Bash(pip install *)",
+            "Bash(pip3 install *)"
         ],
         "deny": [
             "Bash(sudo *)",
@@ -868,18 +894,11 @@ New private repositories keep only project-specific rules in their `AGENTS.md`. 
             "Bash(git push * -f)",
             "Bash(git push * -f *)",
             "Bash(git push -uf*)",
+            "Bash(git push +*)",
             "Bash(git push * +*)",
             "Bash(git push *--mirror*)",
-            "Bash(rm -rf *)",
-            "Bash(rm -fr *)",
-            "Bash(rm -Rf *)",
-            "Bash(rm -fR *)",
-            "Bash(rm -r -f *)",
-            "Bash(rm -R -f *)",
-            "Bash(rm -f *)",
-            "Bash(rm *--force*)",
-            "Read(**/.env*)",
-            "Edit(**/.env*)"
+            "Read(//**/.env*)",
+            "Edit(//**/.env*)"
         ]
     },
     "autoMode": {
@@ -893,14 +912,14 @@ New private repositories keep only project-specific rules in their `AGENTS.md`. 
 }
 ```
 
-- **Ask** stops for approval every time.
+- **Ask** stops for approval every time. Installs from a lockfile, such as `pnpm install` and `uv sync`, do not ask.
 - **Deny** always blocks, even when Andoni asks for the action. Those commands are run by hand.
 - **Auto mode** blocks the actions in `soft_deny` until Andoni asks for them. There is no allow list.
 
 Other settings:
 
 - An MCP server that only one project needs belongs in a committed `.mcp.json` in that project.
-- The HashiCorp Terraform plugin is disabled globally and enabled only where Terraform remains.
+- The enabled plugins are arxitect, claude-md-management, frontend-design, plugin-dev and skill-creator.
 - The Rex `SessionStart` hook stays.
 
 **Status line:** `~/.claude/statusline.py` prints two lines.

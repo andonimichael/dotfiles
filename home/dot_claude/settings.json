@@ -1,0 +1,95 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "deny": [
+      "Bash(sudo *)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push -uf*)",
+      "Bash(git push +*)",
+      "Bash(git push * +*)",
+      "Bash(git push *--mirror*)",
+      "Read(//**/.env*)",
+      "Edit(//**/.env*)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(rm -r*)",
+      "Bash(rm -R*)",
+      "Bash(rm -f*)",
+      "Bash(rm * -r*)",
+      "Bash(rm * -R*)",
+      "Bash(rm * -f*)",
+      "Bash(rm *--recursive*)",
+      "Bash(rm *--force*)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm * add *)",
+      "Bash(pnpm dlx *)",
+      "Bash(pnpx *)",
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm add *)",
+      "Bash(npm exec *)",
+      "Bash(npm x *)",
+      "Bash(npx *)",
+      "Bash(uv add *)",
+      "Bash(uv pip install *)",
+      "Bash(uv tool install *)",
+      "Bash(uv tool run *)",
+      "Bash(uvx *)",
+      "Bash(poetry add *)",
+      "Bash(pip install *)",
+      "Bash(pip3 install *)"
+    ],
+    "defaultMode": "auto"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "arxitect@arxitect-marketplace": true,
+    "claude-md-management@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "plugin-dev@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "arxitect-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "andonimichael/arxitect"
+      },
+      "autoUpdate": true
+    }
+  },
+  "tui": "fullscreen",
+  "skipWorkflowUsageWarning": true,
+  "autoCompactEnabled": false,
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Staging or committing changes unless the user asked for it",
+      "Any action against a real vendor account or live vendor API unless the user asked for it",
+      "Installing or upgrading tools on the machine, outside the project, unless the user asked for it"
+    ]
+  }
+}
