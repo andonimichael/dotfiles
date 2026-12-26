@@ -1,0 +1,39 @@
+approval_policy = 'on-request'
+approvals_reviewer = 'user'
+sandbox_mode = 'workspace-write'
+allow_login_shell = false
+
+[sandbox_workspace_write]
+network_access = false
+
+[shell_environment_policy]
+inherit = 'all'
+# Despite its name, false removes variables with KEY, SECRET or TOKEN in their names.
+ignore_default_excludes = false
+
+# Commands see only these variables.
+[shell_environment_policy.filters]
+HOME = 'include'
+JAVA_HOME = 'include'
+LANG = 'include'
+'LC_*' = 'include'
+LOGNAME = 'include'
+PATH = 'include'
+SHELL = 'include'
+TERM = 'include'
+TMPDIR = 'include'
+USER = 'include'
+WORKTREE_PORT_OFFSET = 'include'
+
+[features]
+memories = true
+
+[tui]
+status_line = [
+    'model-with-reasoning',
+    'context-window-size',
+    'project-root',
+    'total-input-tokens',
+    'total-output-tokens',
+    'context-used',
+]

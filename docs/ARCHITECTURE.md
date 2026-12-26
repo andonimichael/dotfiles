@@ -133,7 +133,7 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     ├── private_dot_ssh/config
     ├── dot_claude/                         settings.json, statusline.py, symlink_CLAUDE.md
     ├── dot_codex/                          config.toml, rules/, symlink_AGENTS.md
-    ├── dot_gemini/                         symlink_GEMINI.md
+    ├── dot_gemini/                         symlink_GEMINI.md, read by Antigravity too, and config/skills/
     └── private_Library/Application Support/
         └── Code/User/                      settings.json, keybindings.json
 ```
@@ -141,8 +141,8 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
 In symlink mode, chezmoi links every plain file and copies templates, scripts and private files. App-managed JSON files
 stay plain so they remain links.
 
-The clone script lists every repository with its path under `~/code`. It clones a repository only when its folder is
-missing and never pulls.
+The clone script reads the repositories and their paths under `~/code` from an untracked file on the Mac. It clones a
+repository only when its folder is missing and never pulls.
 
 ## 4. Bootstrap and Daily Operation
 
@@ -945,9 +945,16 @@ The location follows the session when it moves into a worktree.
 
 ### 11.4 Other Agents
 
-- **Codex:** `config.toml` and `rules/default.rules` are versioned. The `rules/` directory is owned by root today and
-  needs its ownership fixed by hand.
+- **Codex:** `config.toml` and `rules/dotfiles.rules` are versioned. Both are copied, because Codex ignores linked rules
+  and saves project paths in its config. Approvals saved in Codex go to its own `rules/default.rules`. The `rules/`
+  directory and the old `default.rules` are owned by root today and need fixing by hand.
+  - Commands run in a sandbox without network access, and Andoni reviews every approval.
+  - The rules forbid `sudo` and force pushes. They ask before commits, pushes, merges, rebases, pull requests, recursive
+    or forced `rm`, `curl`, `wget` and the package commands Claude asks for. There are no allow rules.
+  - Codex matches the first words of a command, so a force option after the branch name asks instead.
 - **Gemini:** only the `GEMINI.md` symlink.
+- **Antigravity:** its command line tool, `agy`, shares Gemini's `GEMINI.md` symlink.
+- **OpenCode:** no files of its own. It reads Claude's instructions and skills.
 
 ### 11.5 Skills
 

@@ -1,0 +1,52 @@
+# Codex matches the first words of a command exactly. An allow rule would run its command outside the sandbox.
+
+# Never run
+prefix_rule(pattern = ["sudo"], decision = "forbidden", match = ["sudo ls"])
+prefix_rule(
+    pattern = ["git", "push", ["--force", "--force-with-lease", "--mirror", "-f", "-fu", "-uf"]],
+    decision = "forbidden",
+    match = ["git push --force origin main", "git push -f"],
+    not_match = ["git push origin main"],
+)
+
+# Ask first
+prefix_rule(
+    pattern = ["git", ["commit", "merge", "push", "rebase"]],
+    decision = "prompt",
+    # A force option after the branch can only ask.
+    match = ["git push origin main --force", "git rebase origin/main"],
+    not_match = ["git merge-base main HEAD"],
+)
+prefix_rule(pattern = ["gh", "pr", ["create", "merge"]], decision = "prompt", match = ["gh pr merge 7 --rebase"])
+prefix_rule(
+    pattern = ["rm", ["--force", "--recursive", "-R", "-Rf", "-f", "-fR", "-fr", "-r", "-rf"]],
+    decision = "prompt",
+    match = ["rm -rf build"],
+    not_match = ["rm notes.txt"],
+)
+prefix_rule(pattern = [["curl", "wget"]], decision = "prompt", match = ["curl https://example.com"])
+
+# Ask before new packages and one-off runs
+prefix_rule(
+    pattern = ["npm", ["add", "exec", "i", "install", "x"]],
+    decision = "prompt",
+    match = ["npm install zod"],
+    not_match = ["npm ci"],
+)
+prefix_rule(pattern = [["npx", "pnpx", "uvx"]], decision = "prompt", match = ["npx create-expo-app"])
+prefix_rule(pattern = [["pip", "pip3"], "install"], decision = "prompt", match = ["pip install httpx"])
+prefix_rule(
+    pattern = ["pnpm", ["add", "dlx"]],
+    decision = "prompt",
+    match = ["pnpm add zod"],
+    not_match = ["pnpm install"],
+)
+prefix_rule(
+    pattern = ["poetry", "add"],
+    decision = "prompt",
+    match = ["poetry add httpx"],
+    not_match = ["poetry install"],
+)
+prefix_rule(pattern = ["uv", "add"], decision = "prompt", match = ["uv add httpx"], not_match = ["uv sync"])
+prefix_rule(pattern = ["uv", "pip", "install"], decision = "prompt", match = ["uv pip install httpx"])
+prefix_rule(pattern = ["uv", "tool", ["install", "run"]], decision = "prompt", match = ["uv tool run ruff"])
