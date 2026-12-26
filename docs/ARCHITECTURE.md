@@ -32,7 +32,7 @@ and it never holds project conventions, which belong to a project template.
 | #   | Decision | Status | Why |
 | --- | -------- | ------ | --- |
 | 1   | chezmoi manages the dotfiles | Agreed | The most widely adopted dedicated manager. Templates, setup scripts, external repositories and Keychain access are built in, so no custom glue is needed |
-| 2   | The repository stays `andonimichael/dotfiles`. Its contents are replaced and its history is kept | Agreed | `dotfiles` is the convention, and `chezmoi init andonimichael` resolves to it. The history shows how the setup evolved |
+| 2   | The repository stays `andonimichael/dotfiles`. Its contents are replaced, and the old history is removed before it becomes public | Agreed | `dotfiles` is the convention, and `chezmoi init andonimichael` resolves to it |
 | 3   | The repository lives at `~/code/projects/personal/dotfiles` and is chezmoi's source directory | Agreed | It sits beside every other repository and is edited like one |
 | 4   | Homebrew's `brew bundle` is the package inventory | Agreed | The standard for macOS packages |
 | 5   | mise is the only runtime manager | Agreed | Replaces pyenv, Homebrew Node, the `n` package and the Intel JDKs |
@@ -154,7 +154,8 @@ repository only when its folder is missing and never pulls.
 4. Create the machine's Secretive keys and add them to GitHub ([section 9](#9-secrets-and-account-access)). `gh auth login` and
    `gh auth setup-git` cover HTTPS until then.
 5. `chezmoi init --source ~/code/projects/personal/dotfiles --apply andonimichael`. The scripts then run the Brewfile,
-   `mise install`, the macOS settings and the Time Machine exclusions, and the clone script clones every repository.
+   `mise install`, the macOS settings and the Time Machine exclusions, and the clone script clones every listed
+   repository.
 6. `mise run doctor` prints the manual steps that remain: the Time Machine destination, Touch ID for
    `sudo` and App Store sign-in.
 
@@ -1022,7 +1023,7 @@ one pull request.
 
 | # | Commit | Contents |
 | --- | ------ | -------- |
-| 1 | `[repository] Replace old dotfiles with chezmoi` | The new layout, README, agent instructions and this document. The old files go and the history stays |
+| 1 | `[repository] Replace old dotfiles with chezmoi` | The new layout, README, agent instructions and this document. The old files go |
 | 2 | `[repository] Add checks and CI` | `mise.toml`, `prek.toml` and the GitHub workflow |
 
 ### 15.2 Packages
@@ -1080,9 +1081,19 @@ one pull request.
 | 26 | `[macos] Add system settings` | Section 12.1 |
 | 27 | `[services] Configure services` | Postgres and Redis at login, and the colima defaults |
 | 28 | `[backups] Skip build folders` | The Time Machine exclusions |
-| 29 | `[repositories] Clone missing repositories` | The clone script |
+| 29 | `[repositories] Clone missing repositories` | The clone script, with its list of repositories in an untracked file on the Mac |
 | 30 | `[mise] Add doctor and update tasks` | Section 4.3 |
 | 31 | `[repository] Explain new machine setup` | The setup steps in the README |
+
+### 15.8 Publishing
+
+| # | Commit | Contents |
+| --- | ------ | -------- |
+| 32 | `[zsh] Name branches after the user` | The branch prefix in the worktree helpers, from the Mac's username |
+| 33 | `[docs] Remove personal details` | Personal names and private details leave the docs |
+| 34 | `[repository] Explain how to fork` | What to change in a fork, in the README |
+
+The old history is removed before the repository becomes public, and Andoni does the force push.
 
 ## 16. Out of Scope
 
