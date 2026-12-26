@@ -65,6 +65,10 @@
       }
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "/usr/bin/python3 ~/.claude/statusline.py"
+  },
   "enabledPlugins": {
     "arxitect@arxitect-marketplace": true,
     "claude-md-management@claude-plugins-official": true,
