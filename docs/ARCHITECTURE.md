@@ -182,7 +182,8 @@ Zed, VS Code and the App Store offer no simple way to check their state, so `doc
 check.
 
 **`update`** upgrades Homebrew packages, mise tools and Claude plugins, then runs `doctor`. Homebrew lists its upgrades
-and asks before it starts. The task stops at the first failure.
+and asks before it starts. If that replaces Secretive, the task restarts its agent, which would otherwise [stop
+answering](https://github.com/maxgoedjen/secretive/issues/904). The task stops at the first failure.
 
 **`check-packages`** counts Homebrew updates, known security problems and new major versions. A
 [LaunchAgent](../home/private_Library/LaunchAgents/local.dotfiles.check-packages.plist.tmpl) runs it on Mondays at 8:00,

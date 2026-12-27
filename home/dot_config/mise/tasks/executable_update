@@ -11,6 +11,17 @@ cd ~
 brew update
 brew upgrade
 
+# When an upgrade replaces Secretive, its running agent stops answering and SSH hangs. A restart drops open approvals, so
+# only an agent that is older than the app gets one.
+agent=/Applications/Secretive.app/Contents/Library/LoginItems/SecretAgent.app/Contents/MacOS/SecretAgent
+if [[ -e "$agent" ]] && process=$(pgrep -o -x -U "$UID" SecretAgent) &&
+    start=$(LC_ALL=C ps -o lstart= -p "$process" | xargs) &&
+    start_time=$(LC_ALL=C date -j -f '%a %b %e %T %Y' "$start" +%s) &&
+    ((start_time < $(stat -f %c "$agent"))) &&
+    ! launchctl kickstart -k "gui/$UID/com.maxgoedjen.Secretive.SecretAgent"; then
+    echo "Secretive's agent could not be restarted, so SSH can hang. Log out and back in to restart it." >&2
+fi
+
 # Global tools move to the newest release that is at least five days old.
 mise upgrade
 

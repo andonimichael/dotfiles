@@ -171,7 +171,7 @@ check_repository_list() {
 }
 
 check_github_key() {
-    local settings public_key_file agent public_key
+    local settings public_key_file agent public_key keys
     settings=$(ssh -G github.com 2>/dev/null)
     public_key_file=$(awk '$1 == "identityfile" { print $2; exit }' <<<"$settings")
     agent=$(awk '$1 == "identityagent" { print $2; exit }' <<<"$settings")
@@ -184,7 +184,11 @@ check_github_key() {
     fi
 
     read -r _ public_key _ <"$public_key_file"
-    if SSH_AUTH_SOCK=$agent ssh-add -L 2>/dev/null | grep -qF -- "$public_key"; then
+    # An agent that hangs must not hang this check, and macOS has no timeout command.
+    keys=$(SSH_AUTH_SOCK=$agent perl -e 'alarm 10; exec @ARGV' ssh-add -L 2>/dev/null)
+    if (($? == 142)); then
+        report_problem "Secretive's agent does not answer, so SSH hangs. Restart it with this command." "launchctl kickstart -k gui/$UID/com.maxgoedjen.Secretive.SecretAgent"
+    elif [[ "$keys" == *"$public_key"* ]]; then
         report_success 'Secretive holds the GitHub key.'
     else
         report_problem 'Secretive does not offer the GitHub key. Open Secretive and check that its agent runs.'
