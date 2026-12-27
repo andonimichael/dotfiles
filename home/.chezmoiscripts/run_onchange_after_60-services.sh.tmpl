@@ -1,4 +1,5 @@
 #!/bin/bash
+# Weekly package check hash: {{ include "private_Library/LaunchAgents/local.dotfiles.check-packages.plist.tmpl" | sha256sum }}
 set -euo pipefail
 
 start_at_login() {
@@ -23,5 +24,18 @@ start_at_login() {
     /opt/homebrew/bin/brew services start "$service"
 }
 
+load_package_check() {
+    local label=local.dotfiles.check-packages
+    local domain
+    domain="gui/$(id -u)"
+
+    # A loaded agent keeps its old schedule until it is removed.
+    launchctl bootout "$domain/$label" 2>/dev/null || true
+    if ! launchctl bootstrap "$domain" "$HOME/Library/LaunchAgents/$label.plist"; then
+        echo 'The weekly package check starts at your next login.'
+    fi
+}
+
 start_at_login postgresql@18 5432
 start_at_login redis 6379
+load_package_check

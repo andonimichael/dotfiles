@@ -35,6 +35,8 @@ gh ssh-key add ~/.ssh/github-andonimichael.pub --title "github-andonimichael-$(h
 
 These tasks run from any folder. Inside a project with a task of the same name, add `--global`.
 
+Every Monday, a notification says when Homebrew has updates. `mise run check-packages` shows the details.
+
 ### Steps That Need You
 
 `doctor` checks most of these and reminds you of the rest.

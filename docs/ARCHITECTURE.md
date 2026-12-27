@@ -112,7 +112,7 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     │   ├── run_onchange_after_30-mise-install.sh.tmpl
     │   ├── run_onchange_after_40-macos-defaults.sh
     │   ├── run_onchange_after_50-code-extensions.sh.tmpl
-    │   ├── run_onchange_after_60-services.sh
+    │   ├── run_onchange_after_60-services.sh.tmpl
     │   ├── run_onchange_after_70-time-machine-exclusions.sh
     │   └── run_onchange_after_80-clone-repositories.sh.tmpl
     ├── dot_zshenv                          sets ZDOTDIR and XDG paths
@@ -143,8 +143,9 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     ├── dot_codex/                          config.toml, rules/, symlink_AGENTS.md
     ├── dot_agents/skills/                  links to the shared skills, for Codex and Antigravity
     ├── dot_gemini/                         symlink_GEMINI.md, read by Antigravity too
-    └── private_Library/Application Support/
-        └── Code/User/                      settings.json, keybindings.json
+    └── private_Library/
+        ├── Application Support/Code/User/  settings.json, keybindings.json
+        └── LaunchAgents/                   the weekly package check
 ```
 
 In symlink mode, chezmoi links every plain file and copies templates, scripts, private files and executables. App-managed
@@ -186,7 +187,7 @@ downloading, and a failed clone is tried again on the next apply.
 
 ### 4.3 Tasks
 
-Both tasks are scripts in `~/.config/mise/tasks/`, so they run from any directory. `mise run --global` runs them inside a
+The tasks are scripts in `~/.config/mise/tasks/`, so they run from any directory. `mise run --global` runs them inside a
 project that has a task with the same name.
 
 `doctor` reports, and changes nothing. mise would install missing tools before a task, so
@@ -195,6 +196,7 @@ project that has a task with the same name.
 - `chezmoi verify` for drift between the repository and the machine
 - `brew bundle check --no-upgrade` and `brew bundle cleanup` for package drift. Without a terminal to ask in, `cleanup`
   only lists
+- the updates, security problems and major versions that `check-packages` finds, without a new download
 - `mise doctor`
 - duplicate `PATH` entries
 - free disk space under 15 percent
@@ -207,6 +209,17 @@ project that has a task with the same name.
 
 `update` runs `brew update`, `brew upgrade` (which asks first), `mise upgrade` (which respects the cooldown),
 `claude plugin update` for each plugin and then `doctor`. It stops at the first failure.
+
+`check-packages` counts Homebrew updates, known security problems and new major versions. A LaunchAgent runs it every
+Monday at 8:00, or when the Mac next wakes up, and shows one notification when there is something to update. It never
+upgrades.
+
+- **Updates** come from Homebrew's package list, which it downloads directly. Packages from other taps are compared
+  with the copy from the last `brew update`.
+- **Security problems** come from `brew vulns`, which sends the source address and version of each outdated formula to
+  OSV.dev. It does not cover casks.
+- **It never asks for Touch ID or a password.** It skips `brew update` and turns off Homebrew's GitHub lookups, so
+  neither Git nor the Keychain is used. A few reported problems may therefore already be fixed.
 
 ## 5. Packages
 
@@ -354,7 +367,7 @@ activates each project's `.venv` on `cd`, which ends manual `source .venv/bin/ac
 | pnpm     | `minimumReleaseAge: 7200` and `minimumReleaseAgeStrict: true` | `~/.config/pnpm/config.yaml`, linked from `~/Library/Preferences/pnpm/`, covering `pnpm dlx` outside projects |
 | prek     | `cooldown_days = 5`                                           | Each repository's `prek.toml`                                                                                 |
 | npm      | `min-release-age=5`                                           | `~/.npmrc`. `pnpm dlx` replaces `npx`                                                                         |
-| Homebrew | None available                                                | Accepted gap                                                                                                  |
+| Homebrew | None available                                                | Accepted gap. A weekly check reports updates and known security problems                                      |
 
 Project files keep their own settings, which win inside each repository.
 
@@ -1187,15 +1200,16 @@ one pull request.
 | 31  | `[backups] Skip build folders`              | asimov, its config and its schedule                             |
 | 32  | `[repositories] Clone missing repositories` | The clone script, with its list of repositories in iCloud Drive |
 | 33  | `[mise] Add doctor and update tasks`        | Section 4.3                                                     |
-| 34  | `[repository] Explain new machine setup`    | The setup steps in the README                                   |
+| 34  | `[homebrew] Check packages every week`      | `check-packages`, its LaunchAgent and its result in `doctor`    |
+| 35  | `[repository] Explain new machine setup`    | The setup steps in the README                                   |
 
 ### 15.8 Publishing
 
 | #   | Commit                               | Contents                                                           |
 | --- | ------------------------------------ | ------------------------------------------------------------------ |
-| 35  | `[zsh] Name branches after the user` | The branch prefix in the worktree helpers, from the Mac's username |
-| 36  | `[docs] Remove personal details`     | Personal names and private details leave the docs                  |
-| 37  | `[repository] Explain how to fork`   | What to change in a fork, in the README                            |
+| 36  | `[zsh] Name branches after the user` | The branch prefix in the worktree helpers, from the Mac's username |
+| 37  | `[docs] Remove personal details`     | Personal names and private details leave the docs                  |
+| 38  | `[repository] Explain how to fork`   | What to change in a fork, in the README                            |
 
 The old history is removed before the repository becomes public, and Andoni does the force push.
 

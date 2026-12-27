@@ -1,0 +1,121 @@
+#!/bin/bash
+#MISE description="Report Homebrew updates, known security problems and new major versions"
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:$PATH"
+export XDG_CONFIG_HOME="$HOME/.config"
+export HOMEBREW_NO_ANALYTICS=1
+
+# These keep Homebrew away from Git, GitHub logins and the Keychain, so a check in the background never asks for anything.
+export HOMEBREW_NO_AUTO_UPDATE=1
+export HOMEBREW_NO_GITHUB_API=1
+
+scan="$HOME/.local/state/check-packages/scan.json"
+scan_failure=''
+
+main() {
+    case "${1:-}" in
+    '')
+        check_packages
+        echo "${report:-Every Homebrew package is up to date.}"
+        if [[ -n "$scan_failure" ]]; then
+            echo "$scan_failure" >&2
+        fi
+        ;;
+    --notify)
+        wait_for_network
+        check_packages
+        if [[ -n "$report" ]]; then
+            notify "${report%%$'\n'*}${scan_failure:+ $scan_failure}"
+        fi
+        ;;
+    --cached)
+        outdated=$(brew outdated --json=v2 </dev/null)
+        summarize "$outdated"
+        report_old_scan
+        ;;
+    *)
+        echo 'Usage: mise run check-packages [--notify | --cached]' >&2
+        exit 1
+        ;;
+    esac
+}
+
+check_packages() {
+    # This still downloads Homebrew's package list.
+    outdated=$(HOMEBREW_FORCE_API_AUTO_UPDATE=1 brew outdated --json=v2 </dev/null)
+    scan_for_security_problems "$outdated"
+    report=$(summarize "$outdated")
+}
+
+# A Mac that just woke up needs a moment to connect.
+wait_for_network() {
+    curl --silent --head --output /dev/null --max-time 20 --retry 10 --retry-delay 30 --retry-all-errors https://formulae.brew.sh
+}
+
+scan_for_security_problems() {
+    local outdated=$1 name result='{}'
+    local names=()
+    while read -r name; do
+        names+=("$name")
+    done < <(jq -r '.formulae[] | select(.pinned | not) | .name' <<<"$outdated")
+
+    # Without names, brew vulns would scan every package.
+    if ((${#names[@]} > 0)); then
+        # brew vulns also fails when it finds something, so only its output tells whether it worked.
+        result=$(brew vulns --json "${names[@]}" </dev/null) || true
+        if ! jq -e 'has("findings")' <<<"$result" &>/dev/null; then
+            scan_failure='The check for known security problems failed.'
+            return
+        fi
+    fi
+
+    mkdir -p "${scan%/*}"
+    echo "$result" >"$scan.new"
+    mv "$scan.new" "$scan"
+}
+
+# The first line is the notification. Nothing is printed when nothing is outdated.
+summarize() {
+    local outdated=$1 saved_scan=$scan
+    if [[ ! -e "$saved_scan" ]]; then
+        saved_scan=/dev/null
+    fi
+
+    jq -r --slurpfile scans "$saved_scan" '
+        def count(name): "\(length) \(name)" + (if length == 1 then "" else "s" end);
+        # Versions that start with a year have no major version.
+        def major: [scan("^v?([0-9]+)") | .[0] | tonumber | select(. < 1000)][0];
+
+        ($scans[0] // {}) as $scan
+        | [.formulae[], .casks[] | select(.pinned | not)] as $updates
+        | [$updates[].name] as $names
+        | [$scan.findings[]? | select(.vulnerabilities != []) | .formula | select(IN($names[]))] as $vulnerable
+        | [$scan.skipped_formulae[]?, $scan.outdated_without_sbom[]?] | unique | map(select(IN($names[]))) as $unchecked
+        | [$updates[]
+            | (.current_version | major) as $new
+            | select($new != null and all(.installed_versions[]; major != null and major != $new))] as $majors
+        | if $updates == [] then empty else
+            ([($updates | count("update")),
+                (if $vulnerable == [] then empty else "\($vulnerable | length) with known security problems" end),
+                (if $majors == [] then empty else ($majors | count("new major version")) end)]
+                | join(", ") + ". Run mise run update."),
+            (if $vulnerable == [] then empty else "Known security problems: " + ($vulnerable | join(", ")) end),
+            (if $majors == [] then empty else
+                "New major versions: " + ($majors | map("\(.name) \(.installed_versions[-1]) to \(.current_version)") | join(", ")) end),
+            (if $unchecked == [] then empty else ($unchecked | count("package")) + " could not be checked for known security problems." end)
+          end
+    ' <<<"$outdated"
+}
+
+report_old_scan() {
+    if [[ -z "$(find "$scan" -mtime -14 2>/dev/null)" ]]; then
+        echo 'Known security problems were not checked in the last two weeks. Run mise run check-packages.'
+    fi
+}
+
+notify() {
+    osascript -e 'on run arguments' -e 'display notification (item 1 of arguments) with title "Homebrew"' -e 'end run' "$1"
+}
+
+main "$@"

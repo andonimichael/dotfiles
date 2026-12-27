@@ -58,6 +58,14 @@ check_packages() {
     else
         report_problem 'These packages are not in the Brewfile. Add them to it or uninstall them.' "$(summarize_extra_packages <<<"$output")"
     fi
+
+    if ! output=$("$HOME/.config/mise/tasks/check-packages" --cached 2>/dev/null); then
+        report_problem 'Homebrew could not list the available updates.'
+    elif [[ -z "$output" ]]; then
+        report_success 'Every Homebrew package is up to date.'
+    else
+        report_problem 'Homebrew packages need attention.' "$output"
+    fi
 }
 
 check_tools() {
