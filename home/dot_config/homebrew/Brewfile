@@ -103,9 +103,8 @@ cask 'slack'
 cask 'spotify'
 cask 'zoom'
 
-# Design and notes
+# Design
 cask 'figma'
-cask 'heynote'
 
 # Fonts
 cask 'font-fira-code'
