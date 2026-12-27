@@ -1,12 +1,14 @@
 # colima adds this line itself when it is missing.
 Include ~/.colima/ssh_config
 
+{{ if .githubAccount -}}
 # Secretive holds the private key. The public key tells ssh which one to use.
-Host github-andonimichael github.com
+Host github-{{ .githubAccount }} github.com
     HostName github.com
     User git
-    IdentityFile ~/.ssh/github-andonimichael.pub
+    IdentityFile ~/.ssh/github-{{ .githubAccount }}.pub
 
+{{ end -}}
 Host *
     IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
     IdentitiesOnly yes

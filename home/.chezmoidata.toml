@@ -1,2 +1,5 @@
-# chezmoi init asks for this path and saves the answer in the chezmoi config, which wins over this default.
+# chezmoi init asks for these and saves the answers in the chezmoi config, which wins over this file.
+name = ""
+email = ""
+githubAccount = ""
 repositoryList = "~/Library/Mobile Documents/com~apple~CloudDocs/Documents/dotfiles/repositories.txt"

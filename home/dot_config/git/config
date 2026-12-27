@@ -1,11 +1,11 @@
+# chezmoi writes your name, email and GitHub account here.
+[include]
+    path = ~/.config/git/identity
 [user]
-    name = Andoni Michael Garcia
-    email = andoni.m.garcia@gmail.com
+    # Without your answers, git stops instead of guessing who you are.
+    useConfigOnly = true
 [url "git@github.com:"]
     insteadOf = https://github.com/
-[url "git@github-andonimichael:andonimichael/"]
-    insteadOf = https://github.com/andonimichael/
-    insteadOf = git@github.com:andonimichael/
 [init]
     defaultBranch = main
 [core]

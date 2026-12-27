@@ -26,19 +26,22 @@ files in `home/` to the home directory.
     ```
 
 5. Open [Secretive](https://github.com/maxgoedjen/secretive), let it install its agent and create a key named
-   `github-andonimichael`. The key never leaves the Mac. Save its public half and add it to GitHub:
+   `github-` and your GitHub account, such as `github-octocat`. The key never leaves the Mac. Save its public half and
+   add it to GitHub:
 
     ```sh
+    account=octocat
     export SSH_AUTH_SOCK=~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
     mkdir -p -m 700 ~/.ssh
-    ssh-add -L | grep github-andonimichael > ~/.ssh/github-andonimichael.pub
-    gh ssh-key add ~/.ssh/github-andonimichael.pub --title "github-andonimichael-$(hostname -s)"
+    ssh-add -L | grep "github-$account" > ~/.ssh/"github-$account.pub"
+    gh ssh-key add ~/.ssh/"github-$account.pub" --title "github-$account-$(hostname -s)"
     ```
 
 6. Run `ssh -T git@github.com`, accept GitHub's host key and check that it greets you. The apply downloads from GitHub
    with this key.
-7. Connect chezmoi to the repository, preview the changes and apply them. The first command asks where
-   [your list of repositories](#your-repositories) is. Homebrew asks for your password along the way:
+7. Connect chezmoi to the repository, preview the changes and apply them. The first command asks for
+   your name, email and GitHub account, and where [your list of repositories](#your-repositories) is. To change an answer
+   later, run `chezmoi init --prompt`. Homebrew asks for your password along the way:
 
     ```sh
     chezmoi init --source ~/dotfiles
@@ -119,16 +122,15 @@ Every Monday, a notification says when Homebrew has updates. `mise run check-pac
 
 ## Make It Yours
 
-Fork this repository, then change what belongs to me. The scripts expect a Mac with Apple silicon.
+Fork this repository, then change what belongs to me. Your name, email and GitHub account are not in it, because
+`chezmoi init` asks for them. The scripts expect a Mac with Apple silicon.
 
 After you clone your fork, run `gh repo set-default <your account>/dotfiles` in it. Otherwise `gh` opens pull requests in
 my repository, and `gwrm` looks for yours there.
 
 | File                                                           | What to change                                                                                            |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `home/dot_config/git/config`                                   | Your name and email, and the GitHub account in the second `url` section                                   |
-| `home/private_dot_ssh/config`                                  | The GitHub account in the SSH alias and in the name of the public key                                     |
-| `README.md`                                                    | The GitHub account in the clone address and in the key's name, and this section                           |
+| `README.md`                                                    | The GitHub account in the clone address, and this section                                                 |
 | `.github/CODEOWNERS`                                           | Your GitHub account                                                                                       |
 | `home/.chezmoidata.toml`                                       | The default path of [your list of repositories](#your-repositories)                                       |
 | `home/dot_config/homebrew/Brewfile`                            | The packages and apps you want                                                                            |
@@ -148,7 +150,8 @@ git grep -nE '~/code|\$HOME/code|find projects' -- home README.md AGENTS.md docs
 **Rex:** without it, remove its cask from the Brewfile, its `SessionStart` hook from Claude's settings and its lines
 from the macOS settings. `rexw` and `rexc` then have nothing to open.
 
-At the end, `git grep -i andoni` shows what still names me. Only this section and the arxitect plugin should be left.
+At the end, `git grep -i andoni` shows what still names me. Only this section, the arxitect plugin and
+the license should be left. The license has to keep my name, and you can add yours.
 
 ## Contributing
 

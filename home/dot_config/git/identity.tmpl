@@ -1,0 +1,13 @@
+{{- if .name -}}
+[user]
+    name = {{ .name | quote }}
+{{ end -}}
+{{- if .email -}}
+[user]
+    email = {{ .email | quote }}
+{{ end -}}
+{{- if .githubAccount -}}
+[url "git@github-{{ .githubAccount }}:{{ .githubAccount }}/"]
+    insteadOf = https://github.com/{{ .githubAccount }}/
+    insteadOf = git@github.com:{{ .githubAccount }}/
+{{ end -}}

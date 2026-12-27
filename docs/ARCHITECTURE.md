@@ -100,7 +100,7 @@ dotfiles/                                   any folder, such as ~/dotfiles
 ├── prek.toml                               shellcheck, shfmt, Prettier, gitleaks, JSON and TOML checks
 ├── .github/workflows/ci.yml
 └── home/
-    ├── .chezmoi.toml.tmpl                  sourceDir, symlink mode and the repository list's path
+    ├── .chezmoi.toml.tmpl                  sourceDir, symlink mode and your answers
     ├── .chezmoidata.toml                   the default path of the repository list
     ├── .chezmoiignore
     ├── .chezmoiscripts/
@@ -115,7 +115,7 @@ dotfiles/                                   any folder, such as ~/dotfiles
     ├── dot_zshenv                          sets ZDOTDIR and XDG paths
     ├── dot_config/
     │   ├── zsh/                            dot_zprofile, dot_zshrc, conf.d/
-    │   ├── git/                            config, ignore
+    │   ├── git/                            config, ignore, and identity from your answers
     │   ├── homebrew/Brewfile
     │   ├── asimov/config
     │   ├── mise/                           config.toml, tasks/
@@ -135,7 +135,7 @@ dotfiles/                                   any folder, such as ~/dotfiles
     ├── private_dot_npmrc                   release cooldown for npm, copied so a login token never lands here
     ├── dot_prettierrc                      house style for projects without a config
     ├── dot_colima/_templates/default.yaml
-    ├── private_dot_ssh/config
+    ├── private_dot_ssh/config.tmpl         names the key after your GitHub account
     ├── dot_claude/                         settings.json, statusline.py, symlink_CLAUDE.md
     ├── dot_codex/                          config.toml, rules/, symlink_AGENTS.md
     ├── dot_agents/skills/                  links to the shared skills, for Codex and Antigravity
@@ -166,7 +166,7 @@ downloading, and a failed clone is tried again on the next apply.
 5. Create the machine's Secretive keys and add them to GitHub ([section 9](#9-secrets-and-account-access)). They come
    before the apply, because git uses SSH for every GitHub address from then on.
 6. `chezmoi init --source ~/dotfiles`, then `chezmoi apply`. The first command
-   asks where the repository list is. The scripts run the Brewfile,
+   asks for your name, email and GitHub account, and where the repository list is. The scripts run the Brewfile,
    `mise install`, the macOS settings, the services, the VS Code extensions and the Time Machine exclusions, and clone
    every listed repository.
 7. Log out and back in, then `mise run doctor` lists the steps that remain, such as the Time Machine destination and Touch
@@ -449,7 +449,7 @@ The config moves to `~/.config/git/config`, and `~/.gitignore` merges into `~/.c
 
 | Setting                                                   | Value                                                         | Why                                                                                                                                                                             |
 | --------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `user.name`                                               | Your name                                                     | One identity for every repository for now. More can be added later                                                                                                              |
+| `user.name`                                               | Your name                                                     | Asked by `chezmoi init`. One identity for every repository                                                                                                                      |
 | `user.email`                                              | Your email                                                    | Links commits to the GitHub account                                                                                                                                             |
 | `init.defaultBranch`                                      | `main`                                                        | Kept                                                                                                                                                                            |
 | `url.git@github-<account_name>:<account_name>/.insteadOf` | Both GitHub URL forms for that owner                          | Picks the right account and key ([section 9.3](#93-ssh-keys))                                                                                                                   |
@@ -663,8 +663,11 @@ Host *
     ServerAliveInterval 15
 ```
 
+`chezmoi init` asks for the GitHub account and fills it in. The git rule and your name and email go to
+`~/.config/git/identity`, which `~/.config/git/config` includes, so neither file in this repository names anyone.
+
 ```ini
-# ~/.config/git/config
+# ~/.config/git/identity
 [url "git@github-<account_name>:<account_name>/"]
     insteadOf = https://github.com/<account_name>/
     insteadOf = git@github.com:<account_name>/
