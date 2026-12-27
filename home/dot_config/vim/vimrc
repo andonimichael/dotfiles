@@ -1,0 +1,34 @@
+syntax enable
+filetype plugin indent on
+
+set expandtab
+set tabstop=4
+set softtabstop=4
+set shiftwidth=4
+set backspace=indent,eol,start
+
+set number
+set ruler
+set showmatch
+set visualbell
+set wildmenu
+set incsearch
+set hlsearch
+
+" Keep state out of repositories and out of this folder.
+set noswapfile
+set noundofile
+let g:netrw_dirhistmax = 0
+
+highlight clear SpellBad
+highlight SpellBad cterm=underline ctermfg=red
+
+" Option with the right arrow moves by word.
+nnoremap <Esc>f w
+inoremap <Esc>f <C-o>w
+
+augroup commit_message
+    autocmd!
+    " The columns mark the end of a 50 character subject and a 72 character body.
+    autocmd FileType gitcommit setlocal spell textwidth=72 colorcolumn=51,73
+augroup END
