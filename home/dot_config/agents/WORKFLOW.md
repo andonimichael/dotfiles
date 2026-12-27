@@ -14,14 +14,14 @@ checkout under review. The main checkout stays on `main`.
 
 Worktrees live in `~/code/projects/worktrees/<repository>/<topic>`. These shell commands manage them:
 
-| Command | Does |
-| ------- | ---- |
-| `gwa <topic>` | Creates the worktree if needed, installs the project and moves into it |
-| `claudew <topic>` | Does the same, then starts Claude |
-| `rexw <topic>`, `rexc <topic>` | Open the worktree in a new Rex session, without and with Claude |
-| `gwo` | Picks a worktree from a list and moves into it |
-| `gwl`, `gwp` | List worktrees and clean up after deleted ones |
-| `gwrm <topic>` | Removes the worktree, then the branch once its pull request is merged |
+| Command                        | Does                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `gwa <topic>`                  | Creates the worktree if needed, installs the project and moves into it |
+| `claudew <topic>`              | Does the same, then starts Claude                                      |
+| `rexw <topic>`, `rexc <topic>` | Open the worktree in a new Rex session, without and with Claude        |
+| `gwo`                          | Picks a worktree from a list and moves into it                         |
+| `gwl`, `gwp`                   | List worktrees and clean up after deleted ones                         |
+| `gwrm <topic>`                 | Removes the worktree, then the branch once its pull request is merged  |
 
 - **Install, never copy.** Package stores are shared, so installs are fast. Secrets come from Doppler.
 - **Add the port offset.** Each worktree sets `WORKTREE_PORT_OFFSET`. Add it to every default port so that servers in
@@ -42,13 +42,13 @@ Worktrees live in `~/code/projects/worktrees/<repository>/<topic>`. These shell 
 - **Start with exactly one lowercase tag.** It names the top-level module that changed, such as `[python-core]`, or
   `[repository]` for root configuration and docs. A change that spans two modules becomes two commits.
 - **Follow Chris Beams' seven rules:**
-  1. Separate the subject from the body with a blank line.
-  2. Keep the subject under 50 characters.
-  3. Capitalize the subject.
-  4. Do not end the subject with a period.
-  5. Use the imperative mood in the subject.
-  6. Wrap the body at 72 characters.
-  7. Explain what and why in the body, not how.
+    1. Separate the subject from the body with a blank line.
+    2. Keep the subject under 50 characters.
+    3. Capitalize the subject.
+    4. Do not end the subject with a period.
+    5. Use the imperative mood in the subject.
+    6. Wrap the body at 72 characters.
+    7. Explain what and why in the body, not how.
 
 ## Landing
 

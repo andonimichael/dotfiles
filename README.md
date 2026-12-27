@@ -23,26 +23,26 @@ ssh-add -L | grep github-andonimichael > ~/.ssh/github-andonimichael.pub
 gh ssh-key add ~/.ssh/github-andonimichael.pub --title "github-andonimichael-$(hostname -s)"
 ```
 
-| Task | Command |
-| ---- | ------- |
-| Preview changes | `chezmoi diff` |
-| Apply changes | `chezmoi apply` |
-| Pull and apply changes from another machine | `chezmoi update` |
-| Change a linked file | Edit it in place, then review it with `git diff` |
-| Change a template or script | `chezmoi edit <file>` |
+| Task                                        | Command                                          |
+| ------------------------------------------- | ------------------------------------------------ |
+| Preview changes                             | `chezmoi diff`                                   |
+| Apply changes                               | `chezmoi apply`                                  |
+| Pull and apply changes from another machine | `chezmoi update`                                 |
+| Change a linked file                        | Edit it in place, then review it with `git diff` |
+| Change a template or script                 | `chezmoi edit <file>`                            |
 
 ## Structure
 
-| Path | Purpose |
-| ---- | ------- |
-| `home/` | Everything chezmoi applies to the home directory |
-| `home/.chezmoi.toml.tmpl` | The chezmoi settings written on each machine |
-| `.chezmoiroot` | Tells chezmoi to apply only `home/` |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The design |
-| [`AGENTS.md`](AGENTS.md) | Rules for agents working on this repository |
-| `mise.toml`, `mise.lock` | Pinned versions of the development tools |
-| `prek.toml` | The checks that run on each commit |
-| `.github/workflows/ci.yml` | The same checks on each pull request |
+| Path                                           | Purpose                                          |
+| ---------------------------------------------- | ------------------------------------------------ |
+| `home/`                                        | Everything chezmoi applies to the home directory |
+| `home/.chezmoi.toml.tmpl`                      | The chezmoi settings written on each machine     |
+| `.chezmoiroot`                                 | Tells chezmoi to apply only `home/`              |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The design                                       |
+| [`AGENTS.md`](AGENTS.md)                       | Rules for agents working on this repository      |
+| `mise.toml`, `mise.lock`                       | Pinned versions of the development tools         |
+| `prek.toml`                                    | The checks that run on each commit               |
+| `.github/workflows/ci.yml`                     | The same checks on each pull request             |
 
 ## Contributing
 
