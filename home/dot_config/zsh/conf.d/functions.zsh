@@ -100,6 +100,7 @@ gwrm() {
         if [[ ! -d "$PWD" ]]; then
             cd "$main_checkout"
         fi
+        _remove_empty_parents "$worktree"
     fi
 
     _delete_merged_branch "andoni/$1"
@@ -124,7 +125,37 @@ _get_worktree_path() {
         return 1
     fi
 
-    print -r -- "$main_checkout/.claude/worktrees/$name"
+    # Every worktree lands in this trusted folder, so it only takes repositories that are already trusted.
+    local projects=~/code/projects
+    projects=${projects:A}
+    if [[ "$main_checkout" != "$projects"/* ]]; then
+        print -ru2 -- "$main_checkout is outside $projects. If you trust it, move it there to use worktrees."
+        return 1
+    fi
+
+    local repository_worktrees="$projects/worktrees/${main_checkout:t}"
+    local worktree="$repository_worktrees/$name"
+    if [[ -e "$worktree/.git" ]] && ! _is_worktree_of "$main_checkout" "$worktree"; then
+        print -ru2 -- "$worktree does not belong to $main_checkout. Choose another name, or run git worktree repair if you moved the repository."
+        return 1
+    fi
+
+    local parent=${worktree:h}
+    while [[ "$parent" != "$repository_worktrees" ]]; do
+        if [[ -e "$parent/.git" ]]; then
+            print -ru2 -- "$worktree would be inside the worktree $parent. Choose another name."
+            return 1
+        fi
+        parent=${parent:h}
+    done
+
+    print -r -- "$worktree"
+}
+
+_is_worktree_of() {
+    local main_checkout=$1 worktree=$2 git_directory
+    git_directory=$(git -C "$worktree" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return
+    [[ "$git_directory" == "$main_checkout/.git" ]]
 }
 
 _list_worktrees() {
@@ -135,6 +166,12 @@ _list_worktrees() {
 
 _create_worktree() {
     local main_checkout=$1 worktree=$2 branch=$3
+    # git would create the branch before it notices the folder.
+    if [[ -e "$worktree" ]]; then
+        print -ru2 -- "$worktree already exists and is not a worktree. Choose another name."
+        return 1
+    fi
+
     if git show-ref --verify --quiet "refs/heads/$branch"; then
         git -C "$main_checkout" worktree add "$worktree" "$branch"
         return
@@ -149,6 +186,14 @@ _create_worktree() {
 
     # Tracking origin/main would stop the first push from creating the branch on origin.
     git -C "$main_checkout" worktree add --no-track -b "$branch" "$worktree" origin/main
+}
+
+_remove_empty_parents() {
+    local worktree=$1
+    local worktrees=~/code/projects/worktrees
+    local parents=${${worktree#"${worktrees:A}/"}:h}
+    # rmdir stops at the first folder that still holds something.
+    (cd -q "$worktrees" && rmdir -p "$parents") 2>/dev/null
 }
 
 _write_port_offset() {

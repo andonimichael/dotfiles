@@ -49,17 +49,18 @@ and it never holds project conventions, which belong to a project template.
 | 16  | Terraform stays installed, through mise, beside OpenTofu | Agreed | Existing infrastructure still uses it. Homebrew no longer serves it |
 | 17  | Sublime Text, VS Code and LaTeX stay. Typst and the fonts in section 5.2 are added. Authy, Adobe Creative Cloud and 1Blocker go | Agreed | Review of section 5 |
 | 18  | The global mise config lists only tools used outside projects, with loose versions under the cooldown | Agreed | Projects own exact pins. Global pins would repeat them and need manual bumps |
-| 19  | mise trusts `~/code/projects` only, never third-party clones in `~/code/github` | Agreed | A trusted `mise.toml` can run code on `cd` |
+| 19  | mise trusts `~/code/projects` only, never the third-party clones in `~/code/reference` | Agreed | A trusted `mise.toml` can run code on `cd` |
 | 20  | zsh with no framework. Aliases are for humans only, zoxide replaces directory aliases and the prompt uses git's `git-prompt.sh` | Agreed | Review of section 7 |
 | 21  | One git identity, `Andoni Michael Garcia <andoni.m.garcia@gmail.com>` | Agreed | Others can be added later |
 | 22  | Linear history: trunk-based, rebase only, no merge commits, every commit self-contained | Agreed | Each commit on `main` stands alone |
-| 23  | Worktrees live in `.claude/worktrees/` and are driven by `gwa`, `claudew`, `rexw`, `rexc` and `gwrm` | Agreed | One convention for people and agents |
+| 23  | Worktrees live in `~/code/projects/worktrees/<repository>/<name>` and are driven by `gwa`, `claudew`, `rexw`, `rexc` and `gwrm` | Agreed | One convention for people and every agent, kept apart from the main checkouts ([section 8.4](#84-worktrees)) |
 | 24  | Each worktree gets a stable port offset from a hash of its name | Agreed | Parallel dev servers never collide |
 | 25  | The global ignore holds only personal files. Build output belongs to each repository | Agreed | Collaborators get the same ignores |
 | 26  | Accounts are named `<vendor>-<account_name>` everywhere, with one SSH key per account per machine and connections shared for 15 minutes | Agreed | Projects can move to their own accounts cleanly |
 | 30  | One editor spec: Fira Code, 120 columns, 4 spaces, format on save, and basedpyright, ruff and mypy for Python | Agreed | Review of section 10 |
 | 31  | Every commit starts with exactly one lowercase module tag | Agreed | One convention in every repository |
 | 32  | Every change lands through a pull request merged by rebase. Commits are not signed | Agreed | Public repositories enforce it. Private ones follow it on the free plan |
+| 33  | Code folders follow purpose. `~/code/projects` holds your work and `~/code/reference` holds other people's code | Agreed | Trust follows the folder, and a change of GitHub owner moves nothing ([section 6.2](#62-code-folders-and-trust)) |
 
 ## 1. Principles
 
@@ -296,15 +297,27 @@ terraform = 'latest'
 - **Not global:** prek and Poetry. Each repository that uses them pins them in its own `mise.toml`. Terraform
   repositories pin their exact version the same way, such as `~> 1.5.7`.
 
-### 6.2 Trust
+### 6.2 Code Folders and Trust
+
+```
+~/code/
+├── projects/                               your work, trusted
+│   ├── personal/
+│   ├── professional/
+│   ├── <product>/                          a product that grows into several repositories
+│   └── worktrees/                          see section 8.4
+└── reference/                              other people's code, for reading, never trusted
+```
+
+A fork that is being worked on belongs in `projects`. Folders follow purpose and not GitHub owner, because git already
+picks the account from the repository's address. A change of owner then moves nothing.
 
 mise refuses to load a config that can run code (environment templates, hooks and tasks) until it is trusted, because
 a cloned repository's `mise.toml` can execute commands on `cd`. `trusted_config_paths` skips the prompt for listed
 directories.
 
 - **`~/code/projects` is trusted.** It holds only your own repositories, including their worktrees.
-- **`~/code/github` stays untrusted.** It holds third-party reference clones. Trust one with `mise trust` only after
-  reading its config.
+- **`~/code/reference` stays untrusted.** Trust one of its repositories with `mise trust` only after reading its config.
 - The setting lives in the global config, so every machine gets the same boundary.
 
 ### 6.3 Python
@@ -514,11 +527,47 @@ Rebase is the only merge method turned on in every repository.
 Worktrees replace stashes for parallel work. One task gets one worktree and one branch, so no agent ever touches the
 checkout being reviewed.
 
-**Location:** `<repository>/.claude/worktrees/<name>`, the same place Claude Code's built-in `--worktree` uses.
+**Location:** `~/code/projects/worktrees/<repository>/<name>`, for personal and professional repositories alike.
 
-- `.claude/worktrees/` is ignored globally.
-- mise trusts every path under `~/code/projects`.
-- `gwa` links the main checkout's local `.claude/CLAUDE.md` and `.claude/settings.local.json` into each worktree.
+```
+~/code/projects/
+├── personal/my-app/                main checkout, always on main
+├── professional/store/
+└── worktrees/
+    ├── my-app/payments/            branch andoni/payments
+    └── store/checkout/
+```
+
+**Why there:**
+
+- **No agent owns it.** A folder such as `.claude/worktrees/` ties a git feature to one tool, and changing agents would
+  mean moving everything.
+- **Worktrees stay separate from the main checkout.** Many tools search the folders above the one they run in. In a
+  worktree inside the repository, Node can find a package that only `main` installed, and an agent can load the
+  instructions on `main` beside the branch's own.
+- **Tools in the main checkout never see the copies.** Linters, searches and file watchers need no extra ignore rules.
+- **Everything in progress is in one place,** across every repository.
+- **It is already trusted.** mise and Zed trust `~/code/projects`.
+- **Editors find worktrees through git, not by folder.** Zed's worktree picker lists them from the repository's own
+  window, wherever they live.
+
+**The alternative** was `<repository>/.worktrees/<name>`. It keeps a repository self-contained, but gives up the
+separation above.
+
+**Exceptions:**
+
+- Claude Code creates its own temporary worktrees in `.claude/worktrees/`, which is ignored globally. It has no setting
+  to move them.
+- Zed can only create worktrees inside or beside a repository, so `gwa` creates them and Zed opens them.
+
+`gwa` links the main checkout's private `.claude/CLAUDE.md` and `.claude/settings.local.json` into each worktree.
+
+**The helpers stop with a message when:**
+
+- **The repository is outside `~/code/projects`.** Its worktree would land in the trusted folder.
+- **Another repository has the name.** Two repositories with the same folder name share `worktrees/<repository>/`, so
+  each worktree is checked before it is entered or removed.
+- **The worktree would sit inside another one,** such as `payments/api` when `payments` exists.
 
 **Helpers** ([section 7.4](#74-functions)):
 
@@ -530,7 +579,7 @@ checkout being reviewed.
 | `rexc <name>` | `claudew <name>` in a new Rex session labeled `<repository>/<name>` |
 | `gwo` | Picks a worktree with fzf and moves into it |
 | `gwl`, `gwp` | List and prune |
-| `gwrm <name>` | Removes the worktree, which git refuses while anything is uncommitted, then deletes the branch once its pull request is merged |
+| `gwrm <name>` | Removes the worktree, which git refuses while anything is uncommitted, then deletes the branch once its pull request is merged. It also stops for commits outside a branch and for ignored personal files. Empty parent folders go too |
 
 Rex sessions start with `rex new --interactive` so mise loads in them.
 

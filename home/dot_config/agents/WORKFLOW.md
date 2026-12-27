@@ -12,7 +12,7 @@ Development is trunk-based on `main`. Each task has its own branch from a fresh 
 One task gets one worktree and one branch. A second task in flight gets its own worktree, never a branch switch in the
 checkout under review. The main checkout stays on `main`.
 
-Worktrees live in `<repository>/.claude/worktrees/<topic>`. These shell commands manage them:
+Worktrees live in `~/code/projects/worktrees/<repository>/<topic>`. These shell commands manage them:
 
 | Command | Does |
 | ------- | ---- |
