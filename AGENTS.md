@@ -1,7 +1,7 @@
 # Dotfiles
 
-Rules for agents working on this repository. The approved design is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Read
-it before you change anything, and ask before you depart from it.
+Rules for agents working on this repository. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how it works and why.
+Read it before you change anything, and ask before you depart from it.
 
 ## Safety
 

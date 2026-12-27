@@ -1,7 +1,7 @@
 # Dotfiles
 
 This repository sets up my Mac and keeps every machine in step. [chezmoi](https://www.chezmoi.io) applies the
-files in `home/` to the home directory.
+files in `home/` to the home directory. [How it works and why](docs/ARCHITECTURE.md) is a separate document.
 
 ## Set Up a New Mac
 
@@ -17,8 +17,8 @@ files in `home/` to the home directory.
     brew install --cask secretive
     ```
 
-4. Sign in to GitHub and clone this repository over HTTPS. Any folder works. These steps use `~/dotfiles`. Answer no when `gh` offers to set up Git, because SSH takes
-   over later:
+4. Sign in to GitHub and clone this repository over HTTPS. Any folder works. These steps use `~/dotfiles`. Answer no
+   when `gh` offers to set up Git, because SSH takes over later:
 
     ```sh
     gh auth login --git-protocol https --web --scopes admin:public_key
@@ -39,9 +39,9 @@ files in `home/` to the home directory.
 
 6. Run `ssh -T git@github.com`, accept GitHub's host key and check that it greets you. The apply downloads from GitHub
    with this key.
-7. Connect chezmoi to the repository, preview the changes and apply them. The first command asks for
-   your name, email and GitHub account, and where [your list of repositories](#your-repositories) is. To change an answer
-   later, run `chezmoi init --prompt`. Homebrew asks for your password along the way:
+7. Connect chezmoi to the repository, preview the changes and apply them. The first command asks for your name, email
+   and GitHub account, and where [your list of repositories](#your-repositories) is. To change an answer later, run
+   `chezmoi init --prompt` and then `chezmoi apply`. Homebrew asks for your password along the way:
 
     ```sh
     chezmoi init --source ~/dotfiles
@@ -51,8 +51,8 @@ files in `home/` to the home directory.
 
 8. Log out and back in, then run `mise run doctor`. It lists everything that is still missing.
 
-If an apply stops, fix what it reports and run `chezmoi apply` again. It continues with the step that failed.
-If you move the repository later, run `chezmoi init --source <new folder>` and `chezmoi apply` again.
+If an apply stops, fix what it reports and run `chezmoi apply` again. It continues with the step that failed. If you
+move the repository later, run `chezmoi init --source <new folder>` and `chezmoi apply` again.
 
 ### Steps That Need You
 
@@ -69,8 +69,7 @@ If you move the repository later, run `chezmoi init --source <new folder>` and `
 ### Your Repositories
 
 The apply clones every repository in a list that stays out of this repository. `chezmoi init` asks once where the list
-is, and its default is `Documents/dotfiles/repositories.txt` in iCloud Drive, so the list follows you to each Mac. To
-change the path, run `chezmoi init --prompt`.
+is, and its default is `Documents/dotfiles/repositories.txt` in iCloud Drive, so the list follows you to each Mac.
 
 Each line holds an address and a folder under `~/code`. A folder that exists is left alone.
 
@@ -100,7 +99,7 @@ mkdir -p "$(dirname "$list")"
 | Change a linked file                        | Edit it in place, then review it with `git diff` |
 | Change a template or script                 | `chezmoi edit <file>`                            |
 | Check this Mac                              | `mise run doctor`                                |
-| Upgrade everything                          | `mise run update`                                |
+| Upgrade packages, tools and Claude plugins  | `mise run update`                                |
 
 These tasks run from any folder. Inside a project with a task of the same name, add `--global`.
 
@@ -113,7 +112,7 @@ Every Monday, a notification says when Homebrew has updates. `mise run check-pac
 | `home/`                                        | Everything chezmoi applies to the home directory |
 | `home/.chezmoi.toml.tmpl`                      | The chezmoi settings written on each machine     |
 | `.chezmoiroot`                                 | Tells chezmoi to apply only `home/`              |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The design                                       |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How everything works and why                     |
 | [`AGENTS.md`](AGENTS.md)                       | Rules for agents working on this repository      |
 | `mise.toml`, `mise.lock`, `.mise/`             | Pinned versions of the development tools         |
 | `.prettierrc`, `.prettierignore`               | How Prettier formats this repository             |
@@ -125,8 +124,8 @@ Every Monday, a notification says when Homebrew has updates. `mise run check-pac
 Fork this repository, then change what belongs to me. Your name, email and GitHub account are not in it, because
 `chezmoi init` asks for them. The scripts expect a Mac with Apple silicon.
 
-After you clone your fork, run `gh repo set-default <your account>/dotfiles` in it. Otherwise `gh` opens pull requests in
-my repository, and `gwrm` looks for yours there.
+After you clone your fork, run `gh repo set-default <your account>/dotfiles` in it. Otherwise `gh` opens pull
+requests in my repository, and `gwrm` looks for yours there.
 
 | File                                                           | What to change                                                                                            |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -150,8 +149,8 @@ git grep -nE '~/code|\$HOME/code|find projects' -- home README.md AGENTS.md docs
 **Rex:** without it, remove its cask from the Brewfile, its `SessionStart` hook from Claude's settings and its lines
 from the macOS settings. `rexw` and `rexc` then have nothing to open.
 
-At the end, `git grep -i andoni` shows what still names me. Only this section, the arxitect plugin and
-the license should be left. The license has to keep my name, and you can add yours.
+At the end, `git grep -i andoni` shows what still names me. Only this section, the arxitect plugin and the license
+should be left. The license has to keep my name, and you can add yours.
 
 ## Contributing
 
