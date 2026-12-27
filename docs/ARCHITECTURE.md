@@ -570,7 +570,7 @@ checkout being reviewed.
 ├── personal/my-app/                main checkout, always on main
 ├── professional/store/
 └── worktrees/
-    ├── my-app/payments/            branch andoni/payments
+    ├── my-app/payments/            branch <username>/payments
     └── store/checkout/
 ```
 
@@ -604,25 +604,26 @@ separation above.
 - **Another repository has the name.** Two repositories with the same folder name share `worktrees/<repository>/`, so
   each worktree is checked before it is entered or removed.
 - **The worktree would sit inside another one,** such as `payments/api` when `payments` exists.
+- **The username is not valid in a branch name.**
 
 **Helpers** ([section 7.4](#74-functions)):
 
-| Command          | Does                                                                                                                                                                                                                                                                                                                                                                  |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gwa <name>`     | Moves into the worktree for `<name>`, creating it first if needed. An existing worktree is reused. An existing `andoni/<name>` branch, local or on origin, gets a worktree. Otherwise a new `andoni/<name>` branches from a fresh `origin/main`. A new worktree gets `mise install`, the project's install command, a port offset and links to the local Claude files |
-| `claudew <name>` | `gwa <name>`, then `claude` in the current terminal                                                                                                                                                                                                                                                                                                                   |
-| `rexw <name>`    | `gwa <name>` in a new Rex session labeled `<repository>/<name>`                                                                                                                                                                                                                                                                                                       |
-| `rexc <name>`    | `claudew <name>` in a new Rex session labeled `<repository>/<name>`                                                                                                                                                                                                                                                                                                   |
-| `gwo`            | Picks a worktree with fzf and moves into it                                                                                                                                                                                                                                                                                                                           |
-| `gwl`, `gwp`     | List and prune                                                                                                                                                                                                                                                                                                                                                        |
-| `gwrm <name>`    | Removes the worktree, which git refuses while anything is uncommitted, then deletes the branch once its pull request is merged. It also stops for commits outside a branch and for ignored personal files. Empty parent folders go too                                                                                                                                |
+| Command          | Does                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gwa <name>`     | Moves into the worktree for `<name>`, creating it first if needed. An existing worktree is reused. An existing `<username>/<name>` branch, local or on origin, gets a worktree. Otherwise a new `<username>/<name>` branches from a fresh `origin/main`. A new worktree gets `mise install`, the project's install command, a port offset and links to the local Claude files |
+| `claudew <name>` | `gwa <name>`, then `claude` in the current terminal                                                                                                                                                                                                                                                                                                                           |
+| `rexw <name>`    | `gwa <name>` in a new Rex session labeled `<repository>/<name>`                                                                                                                                                                                                                                                                                                               |
+| `rexc <name>`    | `claudew <name>` in a new Rex session labeled `<repository>/<name>`                                                                                                                                                                                                                                                                                                           |
+| `gwo`            | Picks a worktree with fzf and moves into it                                                                                                                                                                                                                                                                                                                                   |
+| `gwl`, `gwp`     | List and prune                                                                                                                                                                                                                                                                                                                                                                |
+| `gwrm <name>`    | Removes the worktree, which git refuses while anything is uncommitted, then deletes the branch once its pull request is merged. It also stops for commits outside a branch and for ignored personal files. Empty parent folders go too                                                                                                                                        |
 
 Rex sessions start with `rex new --interactive` so mise loads in them.
 
 **Practices:**
 
-1. **One task, one worktree, one branch.** The branch is `andoni/<name>` and the folder is `<name>`, so the prompt reads
-   `(my-app:andoni/<name>)`.
+1. **One task, one worktree, one branch.** The branch is `<username>/<name>`, with the username of the Mac account, and
+   the folder is `<name>`. The prompt then reads `(<repository>:<username>/<name>)`.
 2. **The main checkout stays on `main`.** Each worktree has its own index, so review and staging happen in the
    worktree's own Zed window.
 3. **Start from a fresh `origin/main`.** `gwa` fetches first.
@@ -930,7 +931,7 @@ New private repositories keep only project-specific rules in their `AGENTS.md`. 
 
 `~/.config/agents/WORKFLOW.md` is the human playbook. `AGENTS.md` tells agents when to read it, and it is never loaded by default.
 
-- **Branches:** trunk-based on `main`, with topics on `andoni/<topic>`.
+- **Branches:** trunk-based on `main`, with topics on `<username>/<topic>`.
 - **Worktrees:** as in [section 8.4](#84-worktrees). A second task in flight gets its own worktree, never a branch
   switch in the checkout under review.
 - **Review loop:**

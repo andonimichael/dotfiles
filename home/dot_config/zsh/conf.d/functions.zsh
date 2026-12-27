@@ -43,7 +43,7 @@ gwa() {
     fi
 
     if [[ ! -e "$worktree/.git" ]]; then
-        _create_worktree "$main_checkout" "$worktree" "andoni/$1" || return
+        _create_worktree "$main_checkout" "$worktree" "$USERNAME/$1" || return
     fi
 
     _link_claude_files "$main_checkout" "$worktree"
@@ -104,7 +104,7 @@ gwrm() {
         _remove_empty_parents "$worktree"
     fi
 
-    _delete_merged_branch "andoni/$1"
+    _delete_merged_branch "$USERNAME/$1"
 }
 
 _find_main_checkout() {
@@ -121,7 +121,13 @@ _find_main_checkout() {
 
 _get_worktree_path() {
     local main_checkout=$1 name=$2
-    if ! git check-ref-format --branch "andoni/$name" &>/dev/null; then
+    # zsh sets USERNAME itself. USER can be missing or wrong in shells that agents and launchd start.
+    if ! git check-ref-format --branch "$USERNAME/name" &>/dev/null; then
+        print -ru2 -- "Your username \"$USERNAME\" is not valid in a branch name."
+        return 1
+    fi
+
+    if ! git check-ref-format --branch "$USERNAME/$name" &>/dev/null; then
         print -ru2 -- "\"$name\" is not a valid worktree name."
         return 1
     fi
