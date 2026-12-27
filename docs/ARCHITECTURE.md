@@ -111,8 +111,9 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     │   ├── run_onchange_after_30-mise-install.sh.tmpl
     │   ├── run_onchange_after_40-macos-defaults.sh
     │   ├── run_onchange_after_50-code-extensions.sh.tmpl
-    │   ├── run_onchange_after_60-time-machine-exclusions.sh
-    │   └── run_onchange_after_70-clone-repositories.sh
+    │   ├── run_onchange_after_60-services.sh
+    │   ├── run_onchange_after_70-time-machine-exclusions.sh
+    │   └── run_onchange_after_80-clone-repositories.sh
     ├── dot_zshenv                          sets ZDOTDIR and XDG paths
     ├── dot_config/
     │   ├── zsh/                            dot_zprofile, dot_zshrc, conf.d/
@@ -1067,11 +1068,15 @@ effect at the next login, and the script restarts nothing.
 
 ### 12.2 Services
 
-Tailscale, Postgres and Redis start at login. Ollama, which serves local AI models, starts through `svc` when needed.
-colima starts on demand, with its size in `~/.colima/_templates/default.yaml`.
+Postgres and Redis start at login. The services script registers each one once. It skips a service that is not installed
+or whose port is taken. Tailscale starts with the Mac, set up once by hand because its daemon needs root. Ollama, which
+serves local AI models, starts through `svc` when needed.
 
-Apple's `container` runs beside colima for single containers. colima stays for Docker API compatibility, which Supabase's
-local stack and Compose files need.
+colima starts on demand and stays small, with 2 CPUs, 4 GB of memory and a disk of up to 60 GB.
+`~/.colima/_templates/default.yaml` holds that size for new instances and never changes an existing one.
+
+Apple's `container` runs beside colima for single containers. It has no Docker API or Compose, which Supabase's local
+stack and Compose files need, so colima stays.
 
 ### 12.3 Backups
 

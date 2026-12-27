@@ -1,0 +1,14 @@
+cpu: 2
+memory: 4
+disk: 60
+
+# Colima treats a missing setting as empty and not as its default, so these repeat its defaults.
+arch: host
+runtime: docker
+modelRunner: docker
+network:
+    mode: shared
+    interface: en0
+    gatewayAddress: 192.168.5.2
+sshConfig: true
+mounts: []
