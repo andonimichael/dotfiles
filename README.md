@@ -17,12 +17,12 @@ files in `home/` to the home directory.
     brew install --cask secretive
     ```
 
-4. Sign in to GitHub and clone this repository over HTTPS. Answer no when `gh` offers to set up Git, because SSH takes
+4. Sign in to GitHub and clone this repository over HTTPS. Any folder works. These steps use `~/dotfiles`. Answer no when `gh` offers to set up Git, because SSH takes
    over later:
 
     ```sh
     gh auth login --git-protocol https --web --scopes admin:public_key
-    gh repo clone andonimichael/dotfiles ~/code/projects/personal/dotfiles
+    gh repo clone andonimichael/dotfiles ~/dotfiles
     ```
 
 5. Open [Secretive](https://github.com/maxgoedjen/secretive), let it install its agent and create a key named
@@ -41,7 +41,7 @@ files in `home/` to the home directory.
    [your list of repositories](#your-repositories) is. Homebrew asks for your password along the way:
 
     ```sh
-    chezmoi init --source ~/code/projects/personal/dotfiles
+    chezmoi init --source ~/dotfiles
     chezmoi diff
     chezmoi apply
     ```
@@ -49,6 +49,7 @@ files in `home/` to the home directory.
 8. Log out and back in, then run `mise run doctor`. It lists everything that is still missing.
 
 If an apply stops, fix what it reports and run `chezmoi apply` again. It continues with the step that failed.
+If you move the repository later, run `chezmoi init --source <new folder>` and `chezmoi apply` again.
 
 ### Steps That Need You
 
@@ -137,9 +138,8 @@ my repository, and `gwrm` looks for yours there.
 | `home/dot_config/agents/`                                      | How agents work with you, and the standards they follow                                                   |
 | `home/dot_claude/settings.json`                                | The plugins. arxitect updates itself from my GitHub account, and the agent instructions use its reviewers |
 
-**Folders:** chezmoi expects this repository at `~/code/projects/personal/dotfiles`, which
-`home/.chezmoi.toml.tmpl` sets. Everything else expects your code in `~/code`. To use other folders, change every path
-that this finds:
+**Folders:** this repository works from any folder, but everything else expects your code in `~/code`. To use other
+folders, change every path that this finds:
 
 ```sh
 git grep -nE '~/code|\$HOME/code|find projects' -- home README.md AGENTS.md docs

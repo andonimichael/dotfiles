@@ -1,7 +1,5 @@
 # Dotfiles Architecture
 
-This document describes how the repository works and why.
-
 This repository turns a fresh Mac into your working machine and keeps every machine in step afterwards. It holds
 the shell, git, packages, runtimes, editors, terminal, agent configuration and macOS settings. It never holds secrets,
 and it never holds project conventions, which belong to a project template.
@@ -32,7 +30,7 @@ and it never holds project conventions, which belong to a project template.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | chezmoi manages the dotfiles                                                                                                                                                               | Agreed | The most widely adopted dedicated manager. Templates, setup scripts, external repositories and Keychain access are built in, so no custom glue is needed |
 | 2   | The repository stays `<account_name>/dotfiles`. It holds everything chezmoi applies                                                                                                        | Agreed | `dotfiles` is the convention, and `chezmoi init <account_name>` resolves to it                                                                           |
-| 3   | The repository lives at `~/code/projects/personal/dotfiles` and is chezmoi's source directory                                                                                              | Agreed | It sits beside every other repository and is edited like one                                                                                             |
+| 3   | The repository works from any folder, and that folder is chezmoi's source directory                                                                                                        | Agreed | `chezmoi init` saves where it was cloned, so nobody has to use the same path                                                                             |
 | 4   | Homebrew's `brew bundle` is the package inventory                                                                                                                                          | Agreed | The standard for macOS packages                                                                                                                          |
 | 5   | mise is the only runtime manager                                                                                                                                                           | Agreed | Replaces pyenv, Homebrew Node, the `n` package and the Intel JDKs                                                                                        |
 | 6   | A five-day release cooldown applies globally in every package manager that supports one                                                                                                    | Agreed | Supply-chain defense moves from per-project habit to machine default                                                                                     |
@@ -92,7 +90,7 @@ A `.chezmoiroot` file holding `home` makes only `home/` map onto `$HOME`, so doc
 directory.
 
 ```
-dotfiles/                                   ~/code/projects/personal/dotfiles
+dotfiles/                                   any folder, such as ~/dotfiles
 ├── .chezmoiroot                            holds "home"
 ├── README.md
 ├── AGENTS.md, CLAUDE.md                    rules for agents working on this repository
@@ -164,10 +162,10 @@ downloading, and a failed clone is tried again on the next apply.
    apps from it.
 2. `xcode-select --install`
 3. Install Homebrew with its official installer, then `brew install chezmoi gh` and `brew install --cask secretive`.
-4. `gh auth login`, then `gh repo clone` over HTTPS into `~/code/projects/personal/dotfiles`.
+4. `gh auth login`, then `gh repo clone` over HTTPS into any folder, such as `~/dotfiles`.
 5. Create the machine's Secretive keys and add them to GitHub ([section 9](#9-secrets-and-account-access)). They come
    before the apply, because git uses SSH for every GitHub address from then on.
-6. `chezmoi init --source ~/code/projects/personal/dotfiles`, then `chezmoi apply`. The first command
+6. `chezmoi init --source ~/dotfiles`, then `chezmoi apply`. The first command
    asks where the repository list is. The scripts run the Brewfile,
    `mise install`, the macOS settings, the services, the VS Code extensions and the Time Machine exclusions, and clone
    every listed repository.

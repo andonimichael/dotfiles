@@ -6,7 +6,7 @@
 {{- if not (or (hasPrefix "~/" $repositoryList) (hasPrefix "/" $repositoryList)) -}}
 {{-     fail "The path of the repository list must start with ~/ or /." -}}
 {{- end -}}
-sourceDir = '~/code/projects/personal/dotfiles'
+sourceDir = {{ .chezmoi.workingTree | quote }}
 mode = 'symlink'
 
 [data]
