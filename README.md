@@ -3,39 +3,52 @@
 This repository sets up Andoni's Mac and keeps every machine in step. [chezmoi](https://www.chezmoi.io) applies the
 files in `home/` to the home directory.
 
-## Usage
+## Set Up a New Mac
 
-Clone this repository to `~/code/projects/personal/dotfiles`, install chezmoi with `brew install chezmoi`, then connect
-the two once on each machine:
+1. Sign in to your Apple Account and turn on iCloud Drive. Then open the App Store and sign in, because the apply
+   installs apps from it.
+2. Install the Command Line Tools with `xcode-select --install`.
+3. Install Homebrew and the three tools that the next steps need:
 
-```sh
-chezmoi init --source ~/code/projects/personal/dotfiles
-```
+    ```sh
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+    brew install chezmoi gh
+    brew install --cask secretive
+    ```
 
-Git signs in to GitHub with a key that never leaves the Mac. Before the first apply, create a key named
-`github-andonimichael` in [Secretive](https://github.com/maxgoedjen/secretive), then save its public half and add it to
-GitHub:
+4. Sign in to GitHub and clone this repository over HTTPS. Answer no when `gh` offers to set up Git, because SSH takes
+   over later:
 
-```sh
-export SSH_AUTH_SOCK=~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
-mkdir -p -m 700 ~/.ssh
-ssh-add -L | grep github-andonimichael > ~/.ssh/github-andonimichael.pub
-gh ssh-key add ~/.ssh/github-andonimichael.pub --title "github-andonimichael-$(hostname -s)"
-```
+    ```sh
+    gh auth login --git-protocol https --web --scopes admin:public_key
+    gh repo clone andonimichael/dotfiles ~/code/projects/personal/dotfiles
+    ```
 
-| Task                                        | Command                                          |
-| ------------------------------------------- | ------------------------------------------------ |
-| Preview changes                             | `chezmoi diff`                                   |
-| Apply changes                               | `chezmoi apply`                                  |
-| Pull and apply changes from another machine | `chezmoi update`                                 |
-| Change a linked file                        | Edit it in place, then review it with `git diff` |
-| Change a template or script                 | `chezmoi edit <file>`                            |
-| Check this Mac                              | `mise run doctor`                                |
-| Upgrade everything                          | `mise run update`                                |
+5. Open [Secretive](https://github.com/maxgoedjen/secretive), let it install its agent and create a key named
+   `github-andonimichael`. The key never leaves the Mac. Save its public half and add it to GitHub:
 
-These tasks run from any folder. Inside a project with a task of the same name, add `--global`.
+    ```sh
+    export SSH_AUTH_SOCK=~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+    mkdir -p -m 700 ~/.ssh
+    ssh-add -L | grep github-andonimichael > ~/.ssh/github-andonimichael.pub
+    gh ssh-key add ~/.ssh/github-andonimichael.pub --title "github-andonimichael-$(hostname -s)"
+    ```
 
-Every Monday, a notification says when Homebrew has updates. `mise run check-packages` shows the details.
+6. Run `ssh -T git@github.com`, accept GitHub's host key and check that it greets you. The apply downloads from GitHub
+   with this key.
+7. Connect chezmoi to the repository, preview the changes and apply them. The first command asks where
+   [your list of repositories](#your-repositories) is. Homebrew asks for your password along the way:
+
+    ```sh
+    chezmoi init --source ~/code/projects/personal/dotfiles
+    chezmoi diff
+    chezmoi apply
+    ```
+
+8. Log out and back in, then run `mise run doctor`. It lists everything that is still missing.
+
+If an apply stops, fix what it reports and run `chezmoi apply` again. It continues with the step that failed.
 
 ### Steps That Need You
 
@@ -72,6 +85,22 @@ mkdir -p "$(dirname "$list")"
         address=$(git -C "$folder" config remote.origin.url) && echo "$address $folder"
     done) | sed -E 's|^(https?://)[^/ ]*@|\1|' > "$list"
 ```
+
+## Daily Use
+
+| Task                                        | Command                                          |
+| ------------------------------------------- | ------------------------------------------------ |
+| Preview changes                             | `chezmoi diff`                                   |
+| Apply changes                               | `chezmoi apply`                                  |
+| Pull and apply changes from another machine | `chezmoi update`                                 |
+| Change a linked file                        | Edit it in place, then review it with `git diff` |
+| Change a template or script                 | `chezmoi edit <file>`                            |
+| Check this Mac                              | `mise run doctor`                                |
+| Upgrade everything                          | `mise run update`                                |
+
+These tasks run from any folder. Inside a project with a task of the same name, add `--global`.
+
+Every Monday, a notification says when Homebrew has updates. `mise run check-packages` shows the details.
 
 ## Structure
 

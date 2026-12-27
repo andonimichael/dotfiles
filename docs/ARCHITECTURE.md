@@ -161,16 +161,19 @@ downloading, and a failed clone is tried again on the next apply.
 
 ### 4.1 A New Machine
 
-1. Sign in to the Apple Account before anything else.
+1. Sign in to the Apple Account so iCloud Drive is available. Sign in to the App Store too, because the Brewfile installs
+   apps from it.
 2. `xcode-select --install`
 3. Install Homebrew with its official installer, then `brew install chezmoi gh` and `brew install --cask secretive`.
-4. Create the machine's Secretive keys and add them to GitHub ([section 9](#9-secrets-and-account-access)). `gh auth login` and
-   `gh auth setup-git` cover HTTPS until then.
-5. `chezmoi init --source ~/code/projects/personal/dotfiles --apply andonimichael`. The scripts then run the Brewfile,
-   `mise install`, the macOS settings, the VS Code extensions and the Time Machine exclusions, and the clone script
-   clones every listed repository.
-6. `mise run doctor` prints the manual steps that remain: the Time Machine destination, Touch ID for
-   `sudo` and App Store sign-in.
+4. `gh auth login`, then `gh repo clone` over HTTPS into `~/code/projects/personal/dotfiles`.
+5. Create the machine's Secretive keys and add them to GitHub ([section 9](#9-secrets-and-account-access)). They come
+   before the apply, because git uses SSH for every GitHub address from then on.
+6. `chezmoi init --source ~/code/projects/personal/dotfiles`, then `chezmoi apply`. The first command
+   asks where the repository list is. The scripts run the Brewfile,
+   `mise install`, the macOS settings, the services, the VS Code extensions and the Time Machine exclusions, and clone
+   every listed repository.
+7. Log out and back in, then `mise run doctor` lists the steps that remain, such as the Time Machine destination and Touch
+   ID for `sudo`. The [README](../README.md#set-up-a-new-mac) has every command.
 
 ### 4.2 Daily Operation
 
