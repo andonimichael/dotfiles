@@ -1,0 +1,20 @@
+# asimov runs at login and once a day. It checks every folder again, because a folder that is deleted and created again
+# loses its Time Machine exclusion.
+[scan]
+dirs = ~/code
+
+# Leave out caches that tools mark as such, and any folder that holds a .nobackup file.
+[markers]
+enabled = true
+
+# The cached search skips hidden folders, so it would miss a new .venv.
+[cache]
+read = false
+
+[fixed_dirs]
+extra = ~/.cache
+extra = ~/.colima
+extra = ~/.local/share/mise/installs
+extra = ~/.ollama
+extra = ~/Library/Developer/CoreSimulator
+extra = ~/Library/Developer/Xcode/DerivedData

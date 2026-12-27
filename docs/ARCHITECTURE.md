@@ -119,6 +119,7 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     │   ├── zsh/                            dot_zprofile, dot_zshrc, conf.d/
     │   ├── git/                            config, ignore
     │   ├── homebrew/Brewfile
+    │   ├── asimov/config
     │   ├── mise/config.toml
     │   ├── uv/uv.toml
     │   ├── ruff/ruff.toml
@@ -1081,8 +1082,10 @@ stack and Compose files need, so colima stays.
 ### 12.3 Backups
 
 - Time Machine backs up to a destination chosen by hand. `doctor` warns when the last backup is older than a day.
-- asimov excludes `node_modules`, `.venv`, `Pods` and similar folders. The exclusions script adds Xcode DerivedData and
-  simulators, `~/Library/Caches`, `~/.cache`, `~/.colima`, `~/.ollama` and mise installs.
+- asimov excludes `node_modules`, `.venv`, `Pods` and similar folders under `~/code`. Its config adds Xcode DerivedData
+  and simulators, `~/.cache`, `~/.colima`, `~/.ollama` and mise installs. macOS already excludes `~/Library/Caches`.
+- asimov runs at login and once a day. An exclusion belongs to the folder itself, so a new or recreated folder needs
+  another run. The exclusions script starts its schedule.
 
 ## 13. Open Questions
 
@@ -1169,7 +1172,7 @@ one pull request.
 | --- | ------------------------------------------- | ------------------------------------------------------------------------------- |
 | 29  | `[macos] Add system settings`               | Section 12.1                                                                    |
 | 30  | `[services] Configure services`             | Postgres and Redis at login, and the colima defaults                            |
-| 31  | `[backups] Skip build folders`              | The Time Machine exclusions                                                     |
+| 31  | `[backups] Skip build folders`              | asimov, its config and its schedule                                             |
 | 32  | `[repositories] Clone missing repositories` | The clone script, with its list of repositories in an untracked file on the Mac |
 | 33  | `[mise] Add doctor and update tasks`        | Section 4.3                                                                     |
 | 34  | `[repository] Explain new machine setup`    | The setup steps in the README                                                   |

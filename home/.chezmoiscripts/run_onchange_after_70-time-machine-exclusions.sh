@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ ! -x /opt/homebrew/bin/asimov ]]; then
+    echo 'asimov is not installed, so Time Machine will back up build folders.'
+    exit
+fi
+
+# Homebrew fails when it starts a scheduled service twice.
+if [[ ! -e "$HOME/Library/LaunchAgents/sh.brew.asimov.plist" ]]; then
+    /opt/homebrew/bin/brew services start asimov
+fi
