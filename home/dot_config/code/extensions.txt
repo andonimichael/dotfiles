@@ -1,0 +1,16 @@
+James-Yu.latex-workshop
+OpenTofu.vscode-opentofu
+anthropic.claude-code
+bradlc.vscode-tailwindcss
+bufbuild.vscode-buf
+charliermarsh.ruff
+dbaeumer.vscode-eslint
+detachhead.basedpyright
+docker.docker
+esbenp.prettier-vscode
+expo.vscode-expo-tools
+k--kato.intellij-idea-keybindings
+ms-python.mypy-type-checker
+myriad-dreamin.tinymist
+redhat.vscode-yaml
+svelte.svelte-vscode

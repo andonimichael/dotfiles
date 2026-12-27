@@ -1,0 +1,5 @@
+#!/bin/bash
+# Extension list hash: {{ include "dot_config/code/extensions.txt" | sha256sum }}
+set -euo pipefail
+
+xargs -n 1 /opt/homebrew/bin/code --install-extension <"$HOME/.config/code/extensions.txt"

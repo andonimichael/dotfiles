@@ -1,0 +1,27 @@
+[
+    {
+        "key": "alt+cmd+1",
+        "command": "workbench.action.joinTwoGroups"
+    },
+    {
+        "key": "alt+cmd+2",
+        "command": "workbench.action.splitEditorToRightGroup"
+    },
+    {
+        "key": "shift+cmd+d",
+        "command": "git.openChange"
+    },
+    {
+        "key": "shift+cmd+d",
+        "command": "git.closeAllDiffEditors",
+        "when": "isInDiffEditor"
+    },
+    {
+        "key": "shift+enter",
+        "command": "workbench.action.terminal.sendSequence",
+        "args": {
+            "text": "\u001b\r"
+        },
+        "when": "terminalFocus"
+    }
+]
