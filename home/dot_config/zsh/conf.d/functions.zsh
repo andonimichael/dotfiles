@@ -21,7 +21,8 @@ svc() {
     # Only persist changes which services start at login.
     case "$1" in
     start) brew services run "$service" ;;
-    persist) brew services start "$service" ;;
+    # A service that already runs must stop first, because start would leave it as it is.
+    persist) brew services stop "$service" && brew services start "$service" ;;
     stop) brew services stop --keep "$service" ;;
     status) brew services info "$service" ;;
     *)
