@@ -2,6 +2,7 @@
 minimum_release_age = '5d'
 locked_scopes = ['project']
 task.run_auto_install = false
+python.uv_venv_auto = 'source'
 trusted_config_paths = ['~/code/projects']
 
 [tools]
