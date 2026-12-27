@@ -1,0 +1,1 @@
+-- Key bindings and custom actions go here. Run `rex config reload` to load a change.
