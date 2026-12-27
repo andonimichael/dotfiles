@@ -116,6 +116,40 @@ Every Monday, a notification says when Homebrew has updates. `mise run check-pac
 | `prek.toml`                                    | The checks that run on each commit               |
 | `.github/workflows/ci.yml`                     | The same checks on each pull request             |
 
+## Make It Yours
+
+Fork this repository, then change what belongs to me. The scripts expect a Mac with Apple silicon.
+
+After you clone your fork, run `gh repo set-default <your account>/dotfiles` in it. Otherwise `gh` opens pull requests in
+my repository, and `gwrm` looks for yours there.
+
+| File                                                           | What to change                                                                                            |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `home/dot_config/git/config`                                   | Your name and email, and the GitHub account in the second `url` section                                   |
+| `home/private_dot_ssh/config`                                  | The GitHub account in the SSH alias and in the name of the public key                                     |
+| `README.md`                                                    | The GitHub account in the clone address and in the key's name, and this section                           |
+| `.github/CODEOWNERS`                                           | Your GitHub account                                                                                       |
+| `home/.chezmoidata.toml`                                       | The default path of [your list of repositories](#your-repositories)                                       |
+| `home/dot_config/homebrew/Brewfile`                            | The packages and apps you want                                                                            |
+| `home/dot_config/code/extensions.txt`                          | Your VS Code extensions. Zed's are in `home/dot_config/zed/settings.json`                                 |
+| `home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh` | The macOS settings, which are all my own taste                                                            |
+| `home/.chezmoiscripts/run_onchange_after_60-services.sh.tmpl`  | The databases that start at login. `doctor` and `svc` name them too                                       |
+| `home/dot_config/agents/`                                      | How agents work with you, and the standards they follow                                                   |
+| `home/dot_claude/settings.json`                                | The plugins. arxitect updates itself from my GitHub account, and the agent instructions use its reviewers |
+
+**Folders:** chezmoi expects this repository at `~/code/projects/personal/dotfiles`, which
+`home/.chezmoi.toml.tmpl` sets. Everything else expects your code in `~/code`. To use other folders, change every path
+that this finds:
+
+```sh
+git grep -nE '~/code|\$HOME/code|find projects' -- home README.md AGENTS.md docs
+```
+
+**Rex:** without it, remove its cask from the Brewfile, its `SessionStart` hook from Claude's settings and its lines
+from the macOS settings. `rexw` and `rexc` then have nothing to open.
+
+At the end, `git grep -i andoni` shows what still names me. Only this section and the arxitect plugin should be left.
+
 ## Contributing
 
 Install [mise](https://mise.jdx.dev), then set up the tools and the git hooks:
