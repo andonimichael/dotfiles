@@ -7,7 +7,8 @@ cooldown_days = 5
 [[repos]]
 repo = 'builtin'
 hooks = [
-    { id = 'check-json' },
+    # Prettier's config is JSON without the extension.
+    { id = 'check-json', types = ['text'], files = '\.json$|(^|/)dot_prettierrc$' },
     { id = 'check-toml' },
 ]
 
