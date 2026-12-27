@@ -109,8 +109,9 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     │   ├── run_onchange_after_20-brew-bundle.sh.tmpl
     │   ├── run_onchange_after_30-mise-install.sh.tmpl
     │   ├── run_onchange_after_40-macos-defaults.sh
-    │   ├── run_onchange_after_50-time-machine-exclusions.sh
-    │   └── run_onchange_after_60-clone-repositories.sh
+    │   ├── run_onchange_after_50-code-extensions.sh.tmpl
+    │   ├── run_onchange_after_60-time-machine-exclusions.sh
+    │   └── run_onchange_after_70-clone-repositories.sh
     ├── dot_zshenv                          sets ZDOTDIR and XDG paths
     ├── dot_config/
     │   ├── zsh/                            dot_zprofile, dot_zshrc, conf.d/
@@ -128,6 +129,8 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     │   ├── ripgrep/config
     │   ├── gh/config.yml
     │   └── agents/                         AGENTS.md, WORKFLOW.md, skills/
+    ├── dot_local/bin/
+    │   └── executable_project-mypy             runs a project's own mypy for Zed
     ├── private_dot_npmrc                   release cooldown for npm, copied so a login token never lands here
     ├── dot_prettierrc                      house style for projects without a config
     ├── dot_colima/_templates/default.yaml
@@ -140,8 +143,8 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
         └── Code/User/                      settings.json, keybindings.json
 ```
 
-In symlink mode, chezmoi links every plain file and copies templates, scripts and private files. App-managed JSON files
-stay plain so they remain links.
+In symlink mode, chezmoi links every plain file and copies templates, scripts, private files and executables. App-managed
+JSON files stay plain so they remain links.
 
 The clone script reads the repositories and their paths under `~/code` from an untracked file on the Mac. It clones a
 repository only when its folder is missing and never pulls.
@@ -156,8 +159,8 @@ repository only when its folder is missing and never pulls.
 4. Create the machine's Secretive keys and add them to GitHub ([section 9](#9-secrets-and-account-access)). `gh auth login` and
    `gh auth setup-git` cover HTTPS until then.
 5. `chezmoi init --source ~/code/projects/personal/dotfiles --apply andonimichael`. The scripts then run the Brewfile,
-   `mise install`, the macOS settings and the Time Machine exclusions, and the clone script clones every listed
-   repository.
+   `mise install`, the macOS settings, the VS Code extensions and the Time Machine exclusions, and the clone script
+   clones every listed repository.
 6. `mise run doctor` prints the manual steps that remain: the Time Machine destination, Touch ID for
    `sudo` and App Store sign-in.
 
@@ -186,7 +189,7 @@ Both tasks live in the global mise config, so they run from any directory.
 - duplicate `PATH` entries
 - free disk space under 15 percent
 - the age of the last Time Machine backup (`tmutil latestbackup`)
-- the manual checklist, including Zed's trust in `~/code/projects` and the firewall's stealth mode
+- the manual checklist, including the trust in `~/code/projects` in Zed and VS Code and the firewall's stealth mode
 
 `update` runs `brew update`, `brew upgrade`, `mise upgrade` (which respects the cooldown), `claude plugin update` and
 then `doctor`.
@@ -284,13 +287,15 @@ java = 'temurin-17'
 opentofu = 'latest'
 terraform = 'latest'
 'npm:eas-cli' = 'latest'
+'pipx:python-lsp-server' = { version = 'latest', uvx_args = '--with pylsp-mypy' }
 ```
 
 - **Loose versions with a cooldown.** `lts` and `latest` resolve to the newest release that is at least five days old,
   and `mise run update` moves them forward. Exact global pins would repeat every project's pins and need manual bumps.
 - **Only tools used outside projects.** node, pnpm and uv for one-off scripts and `dlx` runs. Java 17 for Android builds
   of Expo apps, which also sets `JAVA_HOME` and removes the `java_home` call from every shell start. OpenTofu,
-  Terraform and eas-cli for ad hoc commands.
+  Terraform and eas-cli for ad hoc commands. pylsp and its mypy plugin for type checking in Zed
+  ([section 10.4](#104-per-editor)). The five-day wait covers both.
 - **OpenTofu is the default for new projects.** Existing Terraform projects stay on Terraform.
 - **Projects can lock their tools.** `locked_scopes` applies a project's `locked = true` to its own tools only, so the
   global ones keep working there.
@@ -674,20 +679,20 @@ Host *
 | Setting | Value |
 | ------- | ----- |
 | Code font | Fira Code Light (300), ligatures on, size 11, line height 1.4, with Menlo as fallback |
-| UI font | Size 14, weight 400 |
+| UI font | Size 14, weight 400. VS Code has no setting for it |
 | Terminal font | Fira Code, size 12 |
 | Theme | Zed uses Ayu Dark and Ayu Light, following the system appearance. VS Code uses Default Dark Modern |
 | Line length | 120, with a ruler and soft wrap at 120 |
 | Indentation | 4 spaces for every language |
-| On save | Format, add a final newline and trim trailing whitespace, in every file |
+| On save | Format, add a final newline and trim trailing whitespace. Zed does not format TOML, shell and LaTeX files. Markdown keeps its trailing spaces |
 | Autosave | On focus change |
-| Python | basedpyright for navigation, ruff for linting and formatting, mypy for type checking |
+| Python | basedpyright for navigation, ruff for linting and formatting, the project's own mypy for type checking |
 | TypeScript | vtsls with the project's TypeScript version, ESLint for linting, Prettier for formatting |
 | Shown | Whitespace at boundaries, current line highlight, sticky scroll, colored bracket pairs |
 | Hidden | Minimap, inlay hints, cursor animation, private values |
 | Disabled | Auto-closing quotes and brackets, auto-deleting closing brackets |
 | Trust | Only `~/code/projects`. Every other folder opens restricted |
-| Excluded from search | `node_modules`, `.venv`, `.mypy_cache`, `.ruff_cache`, `.pytest_cache`, `generated/`, `.claude/worktrees/` |
+| Excluded from search | `node_modules`, `.venv`, `.mypy_cache`, `.ruff_cache`, `.pytest_cache`, `generated/`, `.claude/worktrees/`. Zed can only hide a folder everywhere, so it hides just `.claude/worktrees/` and otherwise skips what git ignores |
 | Telemetry | Off |
 
 ### 10.2 Formatting
@@ -717,12 +722,19 @@ The JetBrains keymap is the base in every editor, with these additions:
 ### 10.4 Per Editor
 
 - **Zed** is primary. `settings.json` and `keymap.json` implement the spec. Claude and Codex are its agent
-  servers. basedpyright's own type checking is off, so mypy is the only type checker. `trust_all_worktrees` is off, and
-  `~/code/projects` is trusted once per machine from Zed's trust prompt. The git panel shows staged and unstaged files
-  separately, in a tree (`git_panel` with `group_by` set to `staging` and `tree_view` on).
-- **VS Code** has its own `settings.json` and `keybindings.json`.
-  Extensions come from `extensions.txt`: Ruff, Prettier, ESLint, mypy, Svelte, Expo, YAML, Docker, OpenTofu, LaTeX
-  Workshop, Code Spell Checker, Claude Code and the IntelliJ keymap.
+  servers. `trust_all_worktrees` is off, and `~/code/projects` is trusted once per machine from Zed's trust prompt. The
+  git panel shows staged and unstaged files separately, in a tree (`git_panel` with `group_by` set to `staging` and
+  `tree_view` on).
+  - **Type checking:** basedpyright's own type checking is off, so mypy is the only type checker. It runs through pylsp
+    and checks unsaved edits. pylsp can also show a second hover popup. `project-mypy` finds the mypy in the `.venv` of
+    the project that holds the file, so its version, plugins and config all apply. A project without a `.venv`, or
+    without mypy in it, shows nothing. No language server starts in a folder that is not trusted.
+  - **Extensions:** Dockerfile, LaTeX, OpenTofu, Proto, Svelte, Terraform and Typst. Tailwind CSS needs none.
+- **VS Code** has its own `settings.json` and `keybindings.json`. `~/code/projects` is trusted once per machine, with
+  "Add Folder" under "Workspaces: Manage Workspace Trust". The source control view lists every worktree of the open
+  repository, wherever it lives (`git.detectWorktrees`).
+  - **Extensions:** `extensions.txt` lists basedpyright, Buf, Claude Code, Docker, ESLint, Expo, the IntelliJ keymap,
+    LaTeX Workshop, mypy, OpenTofu, Prettier, Ruff, Svelte, Tailwind CSS, Tinymist and YAML.
 - **Vim** moves to `~/.config/vim/vimrc`, which Vim 9.1 reads. It stays small because it is git's commit editor.
 - **Rex** reads `init.lua` for custom actions and keeps appearance in macOS preferences. `init.lua` is versioned. The
   macOS settings script writes the chosen preferences one key at a time, never exporting the whole domain, because it
@@ -1064,7 +1076,7 @@ Everything else was confirmed against documentation and source code. These need 
 1. Claude Code, Zed and VS Code keep their linked settings files after saving.
 2. Which instruction files Claude loads when it starts in a worktree.
 3. `rexw` and `rexc` sessions use each project's mise tools.
-4. Zed and VS Code format with the project's tools, then with the house style.
+4. Zed and VS Code format with the project's tools, then with the house style. Zed shows the project's mypy errors.
 5. The global uv cooldown passes a project's own supply-chain check.
 6. `doctor` reports package drift without removing anything.
 7. Claude's ask and deny rules catch each command in section 11.3.
@@ -1123,30 +1135,33 @@ one pull request.
 
 | # | Commit | Contents |
 | --- | ------ | -------- |
-| 21 | `[formatters] Add the house style` | ruff and Prettier defaults |
-| 22 | `[zed] Add settings and keys` | Section 10 |
-| 23 | `[vscode] Add settings, keys and extensions` | Section 10 |
-| 24 | `[vim] Add the config` | `vimrc` |
-| 25 | `[rex] Add the config and appearance` | `init.lua`, font and theme |
+| 21 | `[zsh] Move worktrees out of repositories` | Sections 6.2 and 8.4 |
+| 22 | `[formatters] Add the house style` | ruff and Prettier defaults |
+| 23 | `[zed] Add settings and keys` | Section 10, with mypy through pylsp |
+| 24 | `[vscode] Add settings, keys and extensions` | Section 10, with the extension script |
+| 25 | `[vim] Add the config` | `vimrc` |
+| 26 | `[rex] Add the config and appearance` | `init.lua`, font and theme |
+| 27 | `[repository] Format with Prettier` | The formatting and nothing else |
+| 28 | `[repository] Check formatting with Prettier` | The config, the pinned version and the hook |
 
 ### 15.7 Machine
 
 | # | Commit | Contents |
 | --- | ------ | -------- |
-| 26 | `[macos] Add system settings` | Section 12.1 |
-| 27 | `[services] Configure services` | Postgres and Redis at login, and the colima defaults |
-| 28 | `[backups] Skip build folders` | The Time Machine exclusions |
-| 29 | `[repositories] Clone missing repositories` | The clone script, with its list of repositories in an untracked file on the Mac |
-| 30 | `[mise] Add doctor and update tasks` | Section 4.3 |
-| 31 | `[repository] Explain new machine setup` | The setup steps in the README |
+| 29 | `[macos] Add system settings` | Section 12.1 |
+| 30 | `[services] Configure services` | Postgres and Redis at login, and the colima defaults |
+| 31 | `[backups] Skip build folders` | The Time Machine exclusions |
+| 32 | `[repositories] Clone missing repositories` | The clone script, with its list of repositories in an untracked file on the Mac |
+| 33 | `[mise] Add doctor and update tasks` | Section 4.3 |
+| 34 | `[repository] Explain new machine setup` | The setup steps in the README |
 
 ### 15.8 Publishing
 
 | # | Commit | Contents |
 | --- | ------ | -------- |
-| 32 | `[zsh] Name branches after the user` | The branch prefix in the worktree helpers, from the Mac's username |
-| 33 | `[docs] Remove personal details` | Personal names and private details leave the docs |
-| 34 | `[repository] Explain how to fork` | What to change in a fork, in the README |
+| 35 | `[zsh] Name branches after the user` | The branch prefix in the worktree helpers, from the Mac's username |
+| 36 | `[docs] Remove personal details` | Personal names and private details leave the docs |
+| 37 | `[repository] Explain how to fork` | What to change in a fork, in the README |
 
 The old history is removed before the repository becomes public, and Andoni does the force push.
 
