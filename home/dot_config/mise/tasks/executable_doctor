@@ -226,7 +226,6 @@ print_manual_steps() {
     echo '  - Zed trusts ~/code/projects.'
     echo '  - VS Code trusts ~/code/projects.'
     echo '  - The App Store is signed in.'
-    echo '  - QuickTime Player saves recordings in ~/Documents/screenshots.'
 }
 
 print_result() {

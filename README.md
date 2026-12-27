@@ -66,8 +66,6 @@ move the repository later, run `chezmoi init --source <new folder>` and `chezmoi
 - **Firewall:** turn it on under Network in System Settings, with stealth mode in its options
 - **Time Machine:** choose a backup disk in System Settings
 - **Editors:** trust `~/code/projects` in Zed and VS Code
-- **QuickTime Player:** save one recording in `~/Documents/screenshots`. It then offers that folder for every camera and
-  audio recording. Screenshots and screen recordings already go there.
 
 ### Your Repositories
 

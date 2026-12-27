@@ -137,8 +137,8 @@ so they run in a safe way.
 - `brew bundle cleanup` can uninstall packages, but without a terminal to ask in it only lists them. `doctor` runs it
   that way.
 
-Zed, VS Code, the App Store and QuickTime Player offer no simple way to check their state, so `doctor` ends with a short
-list for you to check.
+Zed, VS Code and the App Store offer no simple way to check their state, so `doctor` ends with a short list for you to
+check.
 
 **`update`** upgrades Homebrew packages, mise tools and Claude plugins, then runs `doctor`. Homebrew lists its upgrades
 and asks before it starts. The task stops at the first failure.
@@ -530,10 +530,9 @@ and for Codex and Antigravity in another. The links point to the folder and not 
 The [macOS script](../home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh) explains each setting in a comment.
 They take effect at the next login. The script restarts nothing, because restarting Finder could interrupt a copy.
 
-Two things stay manual. The firewall needs `sudo`. QuickTime Player keeps its recording folder in a protected form that
-a script cannot write, so you save one recording by hand.
+The firewall stays manual, because it needs `sudo`.
 
-Screenshots and recordings go to `~/Documents/screenshots`, which keeps personal files together.
+Screenshots and screen recordings go to `~/Documents/screenshots`, which keeps personal files together.
 
 ### Services
 

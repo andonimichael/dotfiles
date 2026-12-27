@@ -61,7 +61,7 @@ defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
 # Holding control and command drags a window from anywhere in it.
 defaults write NSGlobalDomain NSWindowShouldDragOnGesture -bool true
 
-# Screenshots and screen recordings, also those from QuickTime Player. macOS uses the desktop when the folder is missing.
+# Screenshots and screen recordings. macOS uses the desktop when the folder is missing.
 mkdir -p "$HOME/Documents/screenshots"
 defaults write com.apple.screencapture location -string "$HOME/Documents/screenshots"
 
