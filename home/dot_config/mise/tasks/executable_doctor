@@ -1,0 +1,272 @@
+#!/bin/bash
+#MISE description="Report what needs attention on this Mac, and change nothing"
+set -u
+
+problems=0
+
+main() {
+    cd ~ || exit
+    check_dotfiles
+    check_packages
+    check_tools
+    check_path
+    check_disk
+    check_backups
+    check_login_services
+    check_worktrees
+    check_repository_list
+    check_github_key
+    check_tailscale
+    check_firewall
+    check_sudo
+    print_manual_steps
+    print_result
+}
+
+check_dotfiles() {
+    if ! is_installed chezmoi; then
+        return
+    fi
+
+    if chezmoi verify </dev/null &>/dev/null; then
+        report_success 'The home folder matches the repository.'
+    else
+        report_problem 'The home folder does not match the repository. Review it with chezmoi diff.' "$(chezmoi status </dev/null 2>&1)"
+    fi
+}
+
+check_packages() {
+    if ! is_installed brew; then
+        return
+    fi
+
+    local brewfile="$HOME/.config/homebrew/Brewfile" output
+    # An update would change Homebrew while it is only being checked.
+    export HOMEBREW_NO_AUTO_UPDATE=1
+
+    if output=$(brew bundle check --no-upgrade --verbose --file "$brewfile" </dev/null 2>&1); then
+        report_success 'Every package in the Brewfile is installed.'
+    else
+        report_problem 'The Brewfile is not fully installed. Run brew bundle install --no-upgrade.' "$(keep_matches '^→|^Error' <<<"$output")"
+    fi
+
+    # cleanup only lists packages when it has no terminal to ask in.
+    if output=$(brew bundle cleanup --file "$brewfile" </dev/null 2>&1); then
+        report_success 'Every installed package is in the Brewfile.'
+    elif [[ "$output" != *'Would un'* ]]; then
+        report_problem 'Homebrew could not compare the installed packages with the Brewfile.' "$(keep_matches '^Error' <<<"$output")"
+    else
+        report_problem 'These packages are not in the Brewfile. Add them to it or uninstall them.' "$(summarize_extra_packages <<<"$output")"
+    fi
+}
+
+check_tools() {
+    if ! is_installed mise; then
+        return
+    fi
+
+    local output
+    if output=$(mise doctor </dev/null 2>&1); then
+        report_success 'mise works.'
+    else
+        report_problem 'mise doctor found problems.' "$(sed -n '/problems\{0,1\} found/,$p' <<<"$output")"
+    fi
+}
+
+check_path() {
+    local duplicates
+    # A new shell shows the real PATH. mise adds to the one this task gets.
+    duplicates=$(env -i HOME="$HOME" USER="$USER" TERM=dumb zsh -l -i -c 'print -rl -- $path' </dev/null 2>/dev/null | sort | uniq -d)
+    if [[ -z "$duplicates" ]]; then
+        report_success 'PATH has no duplicates.'
+    else
+        report_problem 'PATH lists these folders more than once.' "$duplicates"
+    fi
+}
+
+check_disk() {
+    local free_gigabytes free_percent
+    read -r free_gigabytes free_percent < <(df -k "$HOME" | awk 'NR == 2 { print int($4 / 1048576), int($4 * 100 / $2) }')
+    if ((free_percent >= 15)); then
+        report_success "The disk has $free_gigabytes GB free, which is $free_percent percent."
+    else
+        report_problem "The disk has only $free_gigabytes GB free, which is $free_percent percent. Keep at least 15 percent free."
+    fi
+}
+
+check_backups() {
+    if tmutil destinationinfo 2>&1 | grep -q 'No destinations'; then
+        report_problem 'Time Machine has no backup disk. Choose one in System Settings.'
+        return
+    fi
+
+    local timestamp backup_time hours
+    timestamp=$(tmutil latestbackup 2>/dev/null | grep -Eo '[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}' | tail -n 1)
+    if [[ -z "$timestamp" ]]; then
+        report_problem 'The last backup could not be read. Connect the backup disk and give your terminal Full Disk Access.'
+        return
+    fi
+
+    backup_time=$(date -j -f %Y-%m-%d-%H%M%S "$timestamp" +%s)
+    hours=$((($(date +%s) - backup_time) / 3600))
+    if ((hours < 24)); then
+        report_success 'The last backup is less than a day old.'
+    else
+        report_problem "The last backup is $hours hours old."
+    fi
+}
+
+check_login_services() {
+    local service command missing_services=''
+    for service in postgresql@18 redis asimov; do
+        if [[ ! -e "$HOME/Library/LaunchAgents/sh.brew.$service.plist" && ! -e "$HOME/Library/LaunchAgents/homebrew.mxcl.$service.plist" ]]; then
+            command="svc persist $service"
+            if [[ "$service" == asimov ]]; then
+                command='brew services start asimov'
+            fi
+            missing_services+="$command"$'\n'
+        fi
+    done
+
+    if [[ -z "$missing_services" ]]; then
+        report_success 'Postgres, Redis and asimov start at login.'
+    else
+        report_problem 'Some services do not start at login. Start them with these commands.' "${missing_services%$'\n'}"
+    fi
+}
+
+check_worktrees() {
+    local worktrees="$HOME/code/projects/worktrees" old_worktrees=''
+    if [[ -d "$worktrees" ]]; then
+        old_worktrees=$(cd "$worktrees" && find . -type d -exec test -e '{}/.git' \; -prune -Btime +7 -print | sed 's|^\./||')
+    fi
+
+    if [[ -z "$old_worktrees" ]]; then
+        report_success 'No worktree is older than a week.'
+    else
+        report_problem 'These worktrees are older than a week. Remove finished ones with gwrm.' "$old_worktrees"
+    fi
+}
+
+check_repository_list() {
+    if ! command -v chezmoi >/dev/null; then
+        return
+    fi
+
+    local list
+    list=$(chezmoi execute-template '{{ .repositoryList }}' </dev/null 2>/dev/null)
+    if [[ -n "$list" && -e "${list/#\~/$HOME}" ]]; then
+        report_success 'The repository list exists.'
+    else
+        report_problem "There is no repository list at ${list:-the path chezmoi saved}. The README shows how to create it."
+    fi
+}
+
+check_github_key() {
+    local settings public_key_file agent public_key
+    settings=$(ssh -G github.com 2>/dev/null)
+    public_key_file=$(awk '$1 == "identityfile" { print $2; exit }' <<<"$settings")
+    agent=$(awk '$1 == "identityagent" { print $2; exit }' <<<"$settings")
+    public_key_file=${public_key_file/#\~/$HOME}
+    agent=${agent/#\~/$HOME}
+
+    if [[ "$public_key_file" != *.pub || ! -s "$public_key_file" ]]; then
+        report_problem 'The GitHub key is not set up. The README shows how to create it in Secretive.'
+        return
+    fi
+
+    read -r _ public_key _ <"$public_key_file"
+    if SSH_AUTH_SOCK=$agent ssh-add -L 2>/dev/null | grep -qF -- "$public_key"; then
+        report_success 'Secretive holds the GitHub key.'
+    else
+        report_problem 'Secretive does not offer the GitHub key. Open Secretive and check that its agent runs.'
+    fi
+}
+
+check_tailscale() {
+    if [[ ! -d /opt/homebrew/opt/tailscale ]]; then
+        return
+    fi
+
+    if [[ -e /Library/LaunchDaemons/sh.brew.tailscale.plist || -e /Library/LaunchDaemons/homebrew.mxcl.tailscale.plist ]]; then
+        report_success 'Tailscale starts with this Mac.'
+    else
+        report_problem 'Tailscale does not start with this Mac. Run sudo brew services start tailscale, then tailscale up.'
+    fi
+}
+
+check_firewall() {
+    local firewall=/usr/libexec/ApplicationFirewall/socketfilterfw
+    if "$firewall" --getglobalstate | grep -q 'enabled' && "$firewall" --getstealthmode | grep -q 'mode is on'; then
+        report_success 'The firewall is on, with stealth mode.'
+    else
+        report_problem 'The firewall or its stealth mode is off. Turn both on under Network in System Settings.'
+    fi
+}
+
+check_sudo() {
+    if grep -Eqs '^auth.*pam_tid' /etc/pam.d/sudo_local; then
+        report_success 'sudo accepts Touch ID.'
+    else
+        report_problem 'sudo does not accept Touch ID. The README shows how to turn it on.'
+    fi
+}
+
+print_manual_steps() {
+    echo
+    echo 'Check these yourself:'
+    echo '  - Zed trusts ~/code/projects.'
+    echo '  - VS Code trusts ~/code/projects.'
+    echo '  - The App Store is signed in.'
+    echo '  - QuickTime Player saves recordings in ~/Documents/screenshots.'
+}
+
+print_result() {
+    echo
+    if ((problems == 0)); then
+        echo 'Nothing needs attention.'
+    elif ((problems == 1)); then
+        echo '1 check needs attention.'
+    else
+        echo "$problems checks need attention."
+    fi
+}
+
+is_installed() {
+    if ! command -v "$1" >/dev/null; then
+        report_problem "$1 is not installed."
+        return 1
+    fi
+}
+
+keep_matches() {
+    grep -E "$1" || echo 'The command gave no reason. Run it to see why.'
+}
+
+# Homebrew prints one package per line and ends with a command that uninstalls them all.
+summarize_extra_packages() {
+    awk '
+        /^(Would `brew cleanup`|Run `)/ { exit }
+        /^Would (un)?trust/ { skip = 1; next }
+        /^Would / { skip = 0; sub(/^Would (uninstall )?/, ""); sub(/^untap/, "taps"); printf "%s%s", newline, $0; newline = "\n"; separator = " "; next }
+        newline && !skip { printf "%s%s", separator, $0; separator = ", " }
+        END { print "" }
+    ' | fold -s -w 100
+}
+
+report_success() {
+    echo "✓ $1"
+}
+
+report_problem() {
+    local message=$1 details=${2:-} line
+    echo "✗ $message"
+    if [[ -n "$details" ]]; then
+        while IFS= read -r line; do
+            echo "    $line"
+        done <<<"$details"
+    fi
+    problems=$((problems + 1))
+}
+
+main

@@ -30,6 +30,22 @@ gh ssh-key add ~/.ssh/github-andonimichael.pub --title "github-andonimichael-$(h
 | Pull and apply changes from another machine | `chezmoi update`                                 |
 | Change a linked file                        | Edit it in place, then review it with `git diff` |
 | Change a template or script                 | `chezmoi edit <file>`                            |
+| Check this Mac                              | `mise run doctor`                                |
+| Upgrade everything                          | `mise run update`                                |
+
+These tasks run from any folder. Inside a project with a task of the same name, add `--global`.
+
+### Steps That Need You
+
+`doctor` checks most of these and reminds you of the rest.
+
+- **Touch ID for `sudo`:** `sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local`
+- **Tailscale:** `sudo brew services start tailscale`, then `tailscale up`
+- **Firewall:** turn it on under Network in System Settings, with stealth mode in its options
+- **Time Machine:** choose a backup disk in System Settings
+- **Editors:** trust `~/code/projects` in Zed and VS Code
+- **QuickTime Player:** save one recording in `~/Documents/screenshots`. It then offers that folder for every camera and
+  audio recording. Screenshots and screen recordings already go there.
 
 ### Your Repositories
 

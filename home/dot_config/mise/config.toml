@@ -1,6 +1,7 @@
 [settings]
 minimum_release_age = '5d'
 locked_scopes = ['project']
+task.run_auto_install = false
 trusted_config_paths = ['~/code/projects']
 
 [tools]

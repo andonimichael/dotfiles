@@ -121,7 +121,7 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     │   ├── git/                            config, ignore
     │   ├── homebrew/Brewfile
     │   ├── asimov/config
-    │   ├── mise/config.toml
+    │   ├── mise/                           config.toml, tasks/
     │   ├── uv/uv.toml
     │   ├── ruff/ruff.toml
     │   ├── code/extensions.txt
@@ -186,20 +186,27 @@ downloading, and a failed clone is tried again on the next apply.
 
 ### 4.3 Tasks
 
-Both tasks live in the global mise config, so they run from any directory.
+Both tasks are scripts in `~/.config/mise/tasks/`, so they run from any directory. `mise run --global` runs them inside a
+project that has a task with the same name.
 
-`doctor` reports, and changes nothing:
+`doctor` reports, and changes nothing. mise would install missing tools before a task, so
+`task.run_auto_install` is off:
 
 - `chezmoi verify` for drift between the repository and the machine
-- `brew bundle check --no-upgrade` and `brew bundle cleanup` for package drift, with the answer to its removal prompt always no
+- `brew bundle check --no-upgrade` and `brew bundle cleanup` for package drift. Without a terminal to ask in, `cleanup`
+  only lists
 - `mise doctor`
 - duplicate `PATH` entries
 - free disk space under 15 percent
-- the age of the last Time Machine backup (`tmutil latestbackup`)
-- the manual checklist, including the trust in `~/code/projects` in Zed and VS Code and the firewall's stealth mode
+- the Time Machine destination and the age of the last backup (`tmutil latestbackup`)
+- Postgres, Redis and asimov starting at login
+- worktrees older than a week
+- the repository list, the GitHub key in Secretive, Tailscale, the firewall with stealth mode and Touch ID for `sudo`
+- a manual checklist for what it cannot check: the trust in `~/code/projects` in Zed and VS Code, App Store sign-in and
+  QuickTime Player's folder
 
-`update` runs `brew update`, `brew upgrade`, `mise upgrade` (which respects the cooldown), `claude plugin update` and
-then `doctor`.
+`update` runs `brew update`, `brew upgrade` (which asks first), `mise upgrade` (which respects the cooldown),
+`claude plugin update` for each plugin and then `doctor`. It stops at the first failure.
 
 ## 5. Packages
 
@@ -284,6 +291,7 @@ needed there, with loose versions:
 [settings]
 minimum_release_age = '5d'
 locked_scopes = ['project']
+task.run_auto_install = false
 trusted_config_paths = ['~/code/projects']
 
 [tools]

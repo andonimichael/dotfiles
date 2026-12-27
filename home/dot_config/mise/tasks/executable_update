@@ -1,0 +1,25 @@
+#!/bin/bash
+#MISE description="Upgrade packages, tools and Claude plugins, then run doctor"
+#MISE raw=true
+set -euo pipefail
+
+trap 'echo "The update stopped before it finished. Run it again when you are ready." >&2' ERR
+
+cd ~
+
+# Homebrew has no release wait. It lists the upgrades and asks before it starts.
+brew update
+brew upgrade
+
+# Global tools move to the newest release that is at least five days old.
+mise upgrade
+
+claude plugin marketplace update
+plugins=$(claude plugin list --json | jq -r '.[] | select(.scope == "user" and .enabled) | .id')
+while read -r plugin; do
+    if [[ -n "$plugin" ]]; then
+        claude plugin update --scope user "$plugin" </dev/null
+    fi
+done <<<"$plugins"
+
+mise run doctor
