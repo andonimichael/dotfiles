@@ -1,0 +1,23 @@
+#!/bin/bash
+# Checks one Python file with the mypy in its project's own virtual environment. pylsp cannot find that project itself
+# because it runs in the folder that Zed opened, which can be above the project.
+set -euo pipefail
+
+# pylsp-mypy passes the file right before --incremental.
+for argument in "$@"; do
+    if [[ "$argument" == --incremental ]]; then
+        break
+    fi
+    file=$argument
+done
+
+project=$(dirname "$file")
+while [[ ! -x "$project/.venv/bin/mypy" ]]; do
+    if [[ "$project" == / || "$project" == . ]]; then
+        exit 0
+    fi
+    project=$(dirname "$project")
+done
+
+cd "$project"
+exec .venv/bin/mypy --show-absolute-path "$@"

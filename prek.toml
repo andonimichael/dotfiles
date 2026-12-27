@@ -16,8 +16,8 @@ hooks = [
 [[repos]]
 repo = 'local'
 hooks = [
-    { id = 'shellcheck', name = 'shellcheck', language = 'system', entry = 'mise exec -- shellcheck', files = '\.sh(\.tmpl)?$' },
-    { id = 'shfmt', name = 'shfmt', language = 'system', entry = 'mise exec -- shfmt --write --indent 4', files = '\.sh(\.tmpl)?$' },
+    { id = 'shellcheck', name = 'shellcheck', language = 'system', entry = 'mise exec -- shellcheck', files = '\.sh(\.tmpl)?$|(^|/)executable_' },
+    { id = 'shfmt', name = 'shfmt', language = 'system', entry = 'mise exec -- shfmt --write --indent 4', files = '\.sh(\.tmpl)?$|(^|/)executable_' },
     # shellcheck does not support zsh, and shfmt cannot recognize zsh from chezmoi's file names.
     { id = 'shfmt-zsh', name = 'shfmt (zsh)', language = 'system', entry = 'mise exec -- shfmt --write --indent 4 --language-dialect zsh', files = '\.zsh$|(^|/)dot_z(shenv|profile|shrc)$' },
     { id = 'gitleaks', name = 'gitleaks', language = 'system', entry = 'mise exec -- gitleaks git --pre-commit --staged --redact --verbose --no-banner', pass_filenames = false, always_run = true },

@@ -11,3 +11,4 @@ java = 'temurin-17'
 opentofu = 'latest'
 terraform = 'latest'
 'npm:eas-cli' = 'latest'
+'pipx:python-lsp-server' = { version = 'latest', uvx_args = '--with pylsp-mypy' }

@@ -1,0 +1,16 @@
+[
+    {
+        "context": "Workspace",
+        "bindings": {
+            "cmd-alt-1": "pane::JoinIntoNext",
+            "cmd-alt-2": "pane::SplitRight",
+            "shift-cmd-d": "git::Diff"
+        }
+    },
+    {
+        "context": "Terminal",
+        "bindings": {
+            "shift-enter": ["terminal::SendText", "\u001b\r"]
+        }
+    }
+]

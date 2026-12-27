@@ -1,0 +1,187 @@
+{
+    "theme": {
+        "mode": "system",
+        "light": "Ayu Light",
+        "dark": "Ayu Dark"
+    },
+    "base_keymap": "JetBrains",
+    "ui_font_size": 14,
+    "ui_font_weight": 400,
+    "buffer_font_family": "Fira Code",
+    "buffer_font_fallbacks": ["Menlo"],
+    "buffer_font_features": {
+        "calt": true
+    },
+    "buffer_font_size": 11,
+    "buffer_font_weight": 300,
+    "buffer_line_height": {
+        "custom": 1.4
+    },
+    "terminal": {
+        "font_family": "Fira Code",
+        "font_size": 12
+    },
+    "bottom_dock_layout": "full",
+    "project_panel": {
+        "dock": "left",
+        "entry_spacing": "standard"
+    },
+    "git_panel": {
+        "group_by": "staging",
+        "tree_view": true
+    },
+    "rounded_selection": false,
+    "current_line_highlight": "all",
+    "show_whitespaces": "boundary",
+    "sticky_scroll": {
+        "enabled": true
+    },
+    "colorize_brackets": true,
+    "minimap": {
+        "show": "never"
+    },
+    "inlay_hints": {
+        "enabled": false
+    },
+    "cursor_animation": {
+        "enabled": false
+    },
+    "redact_private_values": true,
+    "use_autoclose": false,
+    "tab_size": 4,
+    "preferred_line_length": 120,
+    "soft_wrap": "bounded",
+    "show_wrap_guides": true,
+    "autosave": "on_focus_change",
+    "format_on_save": "on",
+    "ensure_final_newline_on_save": true,
+    "remove_trailing_whitespace_on_save": true,
+    "session": {
+        "trust_all_worktrees": false
+    },
+    "telemetry": {
+        "diagnostics": false,
+        "metrics": false
+    },
+    "file_scan_exclusions": ["...", "**/.claude/worktrees"],
+    "auto_install_extensions": {
+        "dockerfile": true,
+        "latex": true,
+        "opentofu": true,
+        "proto": true,
+        "svelte": true,
+        "terraform": true,
+        "typst": true
+    },
+    "agent_servers": {
+        "claude-acp": {
+            "type": "registry"
+        },
+        "codex-acp": {
+            "type": "registry"
+        }
+    },
+    "languages": {
+        "Diff": {
+            "ensure_final_newline_on_save": false,
+            "remove_trailing_whitespace_on_save": false
+        },
+        "Git Commit": {
+            "preferred_line_length": 72
+        },
+        "LaTeX": {
+            "format_on_save": "off"
+        },
+        "Markdown": {
+            "soft_wrap": "bounded"
+        },
+        "Python": {
+            "code_actions_on_format": {
+                "source.organizeImports.ruff": false
+            },
+            "language_servers": ["basedpyright", "ruff", "pylsp"]
+        },
+        "Shell Script": {
+            "format_on_save": "off"
+        },
+        "TOML": {
+            "format_on_save": "off"
+        }
+    },
+    "lsp": {
+        "basedpyright": {
+            "settings": {
+                "basedpyright": {
+                    "analysis": {
+                        "typeCheckingMode": "off"
+                    }
+                }
+            }
+        },
+        "pylsp": {
+            "binary": {
+                "path": "~/.local/share/mise/installs/pipx-python-lsp-server/latest/bin/pylsp",
+                "env": {
+                    "PYLSP_MYPY_ALLOW_DANGEROUS_CODE_EXECUTION": "1"
+                }
+            },
+            "settings": {
+                "plugins": {
+                    "autopep8": {
+                        "enabled": false
+                    },
+                    "folding": {
+                        "enabled": false
+                    },
+                    "jedi_completion": {
+                        "enabled": false
+                    },
+                    "jedi_definition": {
+                        "enabled": false
+                    },
+                    "jedi_highlight": {
+                        "enabled": false
+                    },
+                    "jedi_hover": {
+                        "enabled": false
+                    },
+                    "jedi_references": {
+                        "enabled": false
+                    },
+                    "jedi_rename": {
+                        "enabled": false
+                    },
+                    "jedi_signature_help": {
+                        "enabled": false
+                    },
+                    "jedi_symbols": {
+                        "enabled": false
+                    },
+                    "jedi_type_definition": {
+                        "enabled": false
+                    },
+                    "mccabe": {
+                        "enabled": false
+                    },
+                    "preload": {
+                        "enabled": false
+                    },
+                    "pycodestyle": {
+                        "enabled": false
+                    },
+                    "pyflakes": {
+                        "enabled": false
+                    },
+                    "pylsp_mypy": {
+                        "follow-imports": "normal",
+                        "mypy_command": ["project-mypy"],
+                        "overrides": [true]
+                    },
+                    "yapf": {
+                        "enabled": false
+                    }
+                }
+            }
+        }
+    }
+}
