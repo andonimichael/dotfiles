@@ -133,7 +133,8 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     ├── private_dot_ssh/config
     ├── dot_claude/                         settings.json, statusline.py, symlink_CLAUDE.md
     ├── dot_codex/                          config.toml, rules/, symlink_AGENTS.md
-    ├── dot_gemini/                         symlink_GEMINI.md, read by Antigravity too, and config/skills/
+    ├── dot_agents/skills/                  links to the shared skills, for Codex and Antigravity
+    ├── dot_gemini/                         symlink_GEMINI.md, read by Antigravity too
     └── private_Library/Application Support/
         └── Code/User/                      settings.json, keybindings.json
 ```
@@ -960,8 +961,8 @@ The location follows the session when it moves into a worktree.
 
 ### 11.5 Skills
 
-Personal skills live in `~/.config/agents/skills/`, linked into `~/.claude/skills/` and `~/.codex/skills/`.
-They are also linked into `~/.gemini/config/skills/` for Antigravity. OpenCode reads `~/.claude/skills/`.
+Personal skills live in `~/.config/agents/skills/`, linked into `~/.claude/skills/` for Claude and OpenCode and into
+`~/.agents/skills/` for Codex and Antigravity.
 
 - `commit-message` writes messages in the house style for the staged files, everything uncommitted or a set of work. It
   splits work into self-contained commits and lists the files for each. It only writes messages.
