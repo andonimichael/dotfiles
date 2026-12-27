@@ -1,0 +1,74 @@
+#!/bin/bash
+# Repository list: {{ $list := .repositoryList | replaceAllRegex "^~" .chezmoi.homeDir }}{{ if stat $list }}{{ output "/usr/bin/stat" "-f" "%m %z %Sf" $list | trim }}{{ else }}missing{{ end }}
+set -euo pipefail
+
+list=$("$CHEZMOI_EXECUTABLE" execute-template --source "$CHEZMOI_SOURCE_DIR" '{{ .repositoryList }}')
+list=${list/#\~/$HOME}
+has_failed=false
+
+clone_missing_repositories() {
+    local address folder line_number=0
+    while read -r address folder || [[ -n "$address" ]]; do
+        line_number=$((line_number + 1))
+        if [[ -z "$address" || "$address" == '#'* ]]; then
+            continue
+        fi
+
+        # The message leaves out the address, because it can hold a password.
+        if ! is_address "$address"; then
+            report_failure "Line $line_number needs an https:// or git@ address without a password."
+        elif ! is_folder "$folder"; then
+            report_failure "Line $line_number needs a folder under ~/code, such as projects/personal/dotfiles."
+        elif ! clone_if_missing "$address" "$HOME/code/$folder"; then
+            report_failure "Line $line_number could not be cloned to ~/code/$folder."
+        fi
+    done
+}
+
+is_address() {
+    [[ "$1" =~ ^(https://|git@)[A-Za-z0-9][^@[:space:][:cntrl:]]*$ ]]
+}
+
+is_folder() {
+    case "/$1/" in
+    *//* | */./* | */../* | */-* | /~* | *[[:cntrl:]]*) return 1 ;;
+    esac
+}
+
+clone_if_missing() {
+    local address=$1 target=$2
+    if [[ -e "$target" || -L "$target" ]]; then
+        return
+    fi
+
+    GIT_TERMINAL_PROMPT=0 git clone -- "$address" "$target" </dev/null
+}
+
+report_failure() {
+    echo "$1" >&2
+    has_failed=true
+}
+
+if [[ ! -e "$list" ]]; then
+    echo "No repositories were cloned, because $list does not exist or iCloud Drive has not synced it yet."
+    exit
+fi
+
+if [[ "$(stat -f %Sf "$list")" == *dataless* ]]; then
+    brctl download "$list" || true
+    echo 'No repositories were cloned, because iCloud Drive is still downloading the list. Run chezmoi apply again in a minute.'
+    exit
+fi
+
+if ! repositories=$(cat "$list"); then
+    echo 'The repository list could not be read. Let your terminal use iCloud Drive under Files & Folders in System Settings.' >&2
+    exit 1
+fi
+
+clone_missing_repositories <<<"$repositories"
+
+# This script runs last, so failing stops nothing else and makes the next apply try again.
+if [[ "$has_failed" == true ]]; then
+    echo "Some repositories in $list were not cloned. Run chezmoi apply to try again." >&2
+    exit 1
+fi

@@ -1,5 +1,16 @@
+{{- $default := (include ".chezmoidata.toml" | fromToml).repositoryList -}}
+{{- $repositoryList := get . "repositoryList" | default $default -}}
+{{- if stdinIsATTY -}}
+{{-     $repositoryList = promptStringOnce . "repositoryList" "Path of the list of repositories to clone" $repositoryList | trim -}}
+{{- end -}}
+{{- if not (or (hasPrefix "~/" $repositoryList) (hasPrefix "/" $repositoryList)) -}}
+{{-     fail "The path of the repository list must start with ~/ or /." -}}
+{{- end -}}
 sourceDir = '~/code/projects/personal/dotfiles'
 mode = 'symlink'
+
+[data]
+repositoryList = {{ $repositoryList | quote }}
 
 # chezmoi's default pull uses autostash, which unstages work that is already staged.
 [update]

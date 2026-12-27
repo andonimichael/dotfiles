@@ -103,7 +103,8 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
 ├── prek.toml                               shellcheck, shfmt, Prettier, gitleaks, JSON and TOML checks
 ├── .github/workflows/ci.yml
 └── home/
-    ├── .chezmoi.toml.tmpl                  sourceDir and symlink mode
+    ├── .chezmoi.toml.tmpl                  sourceDir, symlink mode and the repository list's path
+    ├── .chezmoidata.toml                   the default path of the repository list
     ├── .chezmoiignore
     ├── .chezmoiscripts/
     │   ├── run_once_before_10-install-homebrew.sh
@@ -113,7 +114,7 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
     │   ├── run_onchange_after_50-code-extensions.sh.tmpl
     │   ├── run_onchange_after_60-services.sh
     │   ├── run_onchange_after_70-time-machine-exclusions.sh
-    │   └── run_onchange_after_80-clone-repositories.sh
+    │   └── run_onchange_after_80-clone-repositories.sh.tmpl
     ├── dot_zshenv                          sets ZDOTDIR and XDG paths
     ├── dot_config/
     │   ├── zsh/                            dot_zprofile, dot_zshrc, conf.d/
@@ -149,8 +150,11 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
 In symlink mode, chezmoi links every plain file and copies templates, scripts, private files and executables. App-managed
 JSON files stay plain so they remain links.
 
-The clone script reads the repositories and their paths under `~/code` from an untracked file on the Mac. It clones a
-repository only when its folder is missing and never pulls.
+The clone script reads each repository's address and folder under `~/code` from a list outside this repository.
+`chezmoi init` asks once where the list is and saves the path in the chezmoi config. The default is
+`Documents/dotfiles/repositories.txt` in iCloud Drive, so the list reaches a new Mac by itself. The script clones a
+repository only when its folder is missing and never pulls. It does nothing while the list is missing or
+downloading, and a failed clone is tried again on the next apply.
 
 ## 4. Bootstrap and Daily Operation
 
@@ -1168,14 +1172,14 @@ one pull request.
 
 ### 15.7 Machine
 
-| #   | Commit                                      | Contents                                                                        |
-| --- | ------------------------------------------- | ------------------------------------------------------------------------------- |
-| 29  | `[macos] Add system settings`               | Section 12.1                                                                    |
-| 30  | `[services] Configure services`             | Postgres and Redis at login, and the colima defaults                            |
-| 31  | `[backups] Skip build folders`              | asimov, its config and its schedule                                             |
-| 32  | `[repositories] Clone missing repositories` | The clone script, with its list of repositories in an untracked file on the Mac |
-| 33  | `[mise] Add doctor and update tasks`        | Section 4.3                                                                     |
-| 34  | `[repository] Explain new machine setup`    | The setup steps in the README                                                   |
+| #   | Commit                                      | Contents                                                        |
+| --- | ------------------------------------------- | --------------------------------------------------------------- |
+| 29  | `[macos] Add system settings`               | Section 12.1                                                    |
+| 30  | `[services] Configure services`             | Postgres and Redis at login, and the colima defaults            |
+| 31  | `[backups] Skip build folders`              | asimov, its config and its schedule                             |
+| 32  | `[repositories] Clone missing repositories` | The clone script, with its list of repositories in iCloud Drive |
+| 33  | `[mise] Add doctor and update tasks`        | Section 4.3                                                     |
+| 34  | `[repository] Explain new machine setup`    | The setup steps in the README                                   |
 
 ### 15.8 Publishing
 

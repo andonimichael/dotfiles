@@ -1,0 +1,2 @@
+# chezmoi init asks for this path and saves the answer in the chezmoi config, which wins over this default.
+repositoryList = "~/Library/Mobile Documents/com~apple~CloudDocs/Documents/dotfiles/repositories.txt"

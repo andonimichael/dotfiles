@@ -31,6 +31,30 @@ gh ssh-key add ~/.ssh/github-andonimichael.pub --title "github-andonimichael-$(h
 | Change a linked file                        | Edit it in place, then review it with `git diff` |
 | Change a template or script                 | `chezmoi edit <file>`                            |
 
+### Your Repositories
+
+The apply clones every repository in a list that stays out of this repository. `chezmoi init` asks once where the list
+is, and its default is `Documents/dotfiles/repositories.txt` in iCloud Drive, so the list follows you to each Mac. To
+change the path, run `chezmoi init --prompt`.
+
+Each line holds an address and a folder under `~/code`. A folder that exists is left alone.
+
+```
+https://github.com/andonimichael/dotfiles.git projects/personal/dotfiles
+```
+
+To write the list from the repositories already on a Mac:
+
+```sh
+list=$(chezmoi execute-template '{{ .repositoryList }}')
+list=${list/#\~/$HOME}
+mkdir -p "$(dirname "$list")"
+(cd ~/code && find projects reference -path projects/worktrees -prune -o -type d -exec test -d {}/.git \; -print -prune |
+    while read -r folder; do
+        address=$(git -C "$folder" config remote.origin.url) && echo "$address $folder"
+    done) | sed -E 's|^(https?://)[^/ ]*@|\1|' > "$list"
+```
+
 ## Structure
 
 | Path                                           | Purpose                                          |
