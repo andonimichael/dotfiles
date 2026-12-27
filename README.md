@@ -1,5 +1,8 @@
 # Dotfiles
 
+[![CI](https://github.com/andonimichael/dotfiles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/andonimichael/dotfiles/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+
 This repository sets up my Mac and keeps every machine in step. [chezmoi](https://www.chezmoi.io) applies the
 files in `home/` to the home directory. [How it works and why](docs/ARCHITECTURE.md) is a separate document.
 
@@ -129,7 +132,7 @@ requests in my repository, and `gwrm` looks for yours there.
 
 | File                                                           | What to change                                                                                            |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `README.md`                                                    | The GitHub account in the clone address, and this section                                                 |
+| `README.md`                                                    | The GitHub account in the CI badge and the clone address, and this section                                |
 | `.github/CODEOWNERS`                                           | Your GitHub account                                                                                       |
 | `home/.chezmoidata.toml`                                       | The default path of [your list of repositories](#your-repositories)                                       |
 | `home/dot_config/homebrew/Brewfile`                            | The packages and apps you want                                                                            |
