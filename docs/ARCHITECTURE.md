@@ -288,13 +288,14 @@ gets the rule, and a missing one is noticed.
 
 ### Landing Changes
 
-Every change reaches `main` through a pull request that GitHub merges by rebase.
-[`WORKFLOW.md`](../home/dot_config/agents/WORKFLOW.md#landing) has the steps.
+Every change reaches `main` through a pull request. [`WORKFLOW.md`](../home/dot_config/agents/WORKFLOW.md#landing) has
+the steps. My own changes land by rebase. A contribution whose commits do not stand alone is squashed into one instead.
+Merge commits are turned off.
 
-Rebase is the only merge method turned on in my repositories. In public ones, GitHub also requires a pull request,
-passing checks and linear history, and blocks force pushes. The rules apply to me too. Private ones follow the same
-steps by habit, because GitHub's free plan does not enforce rules there. These are settings on GitHub, so this
-repository does not apply them. Commits are not signed.
+In my public repositories, GitHub requires a pull request, passing checks and linear history, and blocks force pushes.
+Those rules apply to me too. Everyone else also needs my approval. Private repositories follow the same steps by habit,
+because GitHub's free plan does not enforce rules there. These are settings on GitHub, so this repository does not apply
+them. Commits are not signed.
 
 ## Code Folders and Worktrees
 
