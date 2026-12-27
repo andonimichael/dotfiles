@@ -269,29 +269,6 @@ VS Code with the LaTeX Workshop extension, the most widely used local LaTeX setu
 TeXstudio is disabled in Homebrew, and the full `mactex` cask only adds older GUI apps such as TeXShop. Typst is
 installed beside it as the modern alternative for new documents.
 
-### 5.4 Left Out
-
-| Removal                                                                                        | Reason                                                                   |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Dead taps `homebrew/cask`, `homebrew/cask-fonts`, `AdoptOpenJDK/openjdk`                       | Merged or abandoned                                                      |
-| node@22, pnpm, uv, prek, pyenv, pipx, python@3.11, openjdk@17, the AdoptOpenJDK 8 and 11 casks | mise and uv own runtimes and project tools                               |
-| terraform (formula)                                                                            | Homebrew no longer serves it. mise installs Terraform instead            |
-| the_silver_searcher, zsh-git-prompt, maven                                                     | Replaced by ripgrep and git's own `git-prompt.sh`. No Java builds remain |
-| docker, docker-desktop                                                                         | Receipts with no app behind them                                         |
-| intellij-idea-ce, pycharm-ce and their settings                                                | Discontinued, apps already gone                                          |
-| adobe-creative-cloud                                                                           | Not wanted                                                               |
-| 1Blocker                                                                                       | Not wanted                                                               |
-| antigravity (desktop app)                                                                      | Not wanted. Only its command line tool is installed                      |
-| authy                                                                                          | Not wanted                                                               |
-| sequel-pro                                                                                     | Abandoned. Replaced by DBeaver                                           |
-| devin-desktop (formerly Windsurf)                                                              | Not wanted                                                               |
-| grok-build-app (formerly Cursor)                                                               | Not wanted                                                               |
-| flux (old cask)                                                                                | Duplicated                                                               |
-| mysql, mysql@8.4, mongodb-community                                                            | No current repository uses them                                          |
-| mactex                                                                                         | Replaced by mactex-no-gui                                                |
-
-These are left out of the Brewfile. Nothing here uninstalls them.
-
 ## 6. Runtimes and Supply Chain
 
 ### 6.1 mise
@@ -398,15 +375,12 @@ scripts assume POSIX shells.
 such as `ls` with color would change the output that an agent reads. Aliases load only when `CLAUDECODE` is
 unset.
 
-**Environment:** `EDITOR=vim`, `HOMEBREW_NO_ANALYTICS=1`, `HOMEBREW_BUNDLE_FILE`, and `RIPGREP_CONFIG_PATH`. Removed:
-`MAVEN_OPTS`, `PYARROW_IGNORE_TIMEZONE`, `LOG_DIR` and the Intel `/usr/local/opt` paths.
+**Environment:** `EDITOR=vim`, `HOMEBREW_NO_ANALYTICS=1`, `HOMEBREW_BUNDLE_FILE`, and `RIPGREP_CONFIG_PATH`.
 
 ### 7.2 Moving Around
 
 zoxide replaces the directory aliases. It learns from every `cd`, so `z app` jumps to `my-app` and `z app api` jumps to
 its `api` folder. `zi` opens an fzf picker. Zed's recent projects picker covers opening projects.
-
-Removed: `code`, `persproj`, `profproj`, `ghub` and `cdl`.
 
 ### 7.3 Aliases
 
@@ -426,9 +400,6 @@ Removed: `code`, `persproj`, `profproj`, `ghub` and `cdl`.
 `glol` and `gll` call the git aliases `lg` and `lga` ([section 8.1](#81-config)), which print one line per commit with
 the short hash, subject, branches and tags, relative date and author. Arguments still pass through, as in `glol -2`.
 
-Removed: `code`, `diff`, `egrep`, `fgrep`, `startmysql`, `stopmysql`, `services`, every Maven alias and the directory
-aliases in section 7.2.
-
 ### 7.4 Functions
 
 - **`dp <config> <command>`** runs `doppler run` with the project set up for the current directory instead of a
@@ -445,13 +416,13 @@ exactly the markers wanted: `*` for unstaged changes, `+` for staged changes, no
 operation in progress. The rest is plain zsh, with no extra tool.
 
 ```
-[you:my-app] (main)                        clean
-[you:my-app] (main*)                       unstaged changes
-[you:my-app] (main+)                       everything staged
-[you:my-app] (main*+|REBASE 2/5)           unstaged and staged changes during a rebase
-[you:my-app] (main*) 14s ✗ 1               the last command took 14 seconds and exited with 1
-[you:api] (my-app:you/payments)            inside a linked worktree of my-app
-[you@mini:my-app] (main) &1                over SSH, with one background job
+[<username>:my-app] (main)                        clean
+[<username>:my-app] (main*)                       unstaged changes
+[<username>:my-app] (main+)                       everything staged
+[<username>:my-app] (main*+|REBASE 2/5)           unstaged and staged changes during a rebase
+[<username>:my-app] (main*) 14s ✗ 1               the last command took 14 seconds and exited with 1
+[<username>:api] (my-app:<username>/payments)            inside a linked worktree of my-app
+[<username>@mini:my-app] (main) &1                over SSH, with one background job
 $
 ```
 
@@ -465,9 +436,6 @@ $
 | Jobs        | `&` and a count when background jobs exist                                                                                                        |
 | Second line | `$` on its own line                                                                                                                               |
 | Not shown   | Untracked files, stashes, upstream distance, language versions, Python environments and the clock                                                 |
-
-The `zsh-git-prompt` plugin is removed. It was loaded but never used, so the old prompt showed the branch without its
-state, by running `git branch` on every prompt.
 
 ## 8. Git and Worktrees
 
@@ -1024,7 +992,7 @@ Other settings:
 **Status line:** `~/.claude/statusline.py` prints two lines.
 
 ```
-[Opus 5.6:medium] you:my-app:main | +42 -7
+[Opus 5.6:medium] <username>:my-app:main | +42 -7
 ▓▓▓▓▓▓▓░░░ 72% | $1.84 | 0:41:07 | 58210 In | 9304 Out
 ```
 
@@ -1037,7 +1005,7 @@ Other settings:
 Inside a worktree, the location matches the shell prompt and names the main repository beside the branch.
 
 ```
-[Opus 5.6:medium] you:payments (my-app:you/payments) | +42 -7
+[Opus 5.6:medium] <username>:payments (my-app:<username>/payments) | +42 -7
 ```
 
 The location follows the session when it moves into a worktree.
