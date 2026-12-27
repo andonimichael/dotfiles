@@ -36,6 +36,7 @@ These rules apply in every repository. A repository's own instructions add to th
 ## Git
 
 - **Prefer worktrees.** Give each task its own worktree and branch so my main checkout stays free.
+- **Read `~/.config/agents/WORKFLOW.md`** before you create a worktree, open a pull request or land a change.
 - **Leave staging and commits to me by default.** I read the code, stage what I agree with and commit it. Stage or commit
   only when I ask.
 - **Never stage a file to make a hook see it.** Use `prek run --files` instead.

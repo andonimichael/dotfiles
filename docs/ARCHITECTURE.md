@@ -723,6 +723,7 @@ These rules apply in every repository. A repository's own instructions add to th
 ## Git
 
 - **Prefer worktrees.** Give each task its own worktree and branch so my main checkout stays free.
+- **Read `~/.config/agents/WORKFLOW.md`** before you create a worktree, open a pull request or land a change.
 - **Leave staging and commits to me by default.** I read the code, stage what I agree with and commit it. Stage or commit
   only when I ask.
 - **Never stage a file to make a hook see it.** Use `prek run --files` instead.
@@ -830,7 +831,7 @@ New private repositories keep only project-specific rules in their `AGENTS.md`. 
 
 ### 11.2 Workflow
 
-`~/.config/agents/WORKFLOW.md` is the human playbook. Agents read it on demand, and it is never loaded by default.
+`~/.config/agents/WORKFLOW.md` is the human playbook. `AGENTS.md` tells agents when to read it, and it is never loaded by default.
 
 - **Branches:** trunk-based on `main`, with topics on `andoni/<topic>`.
 - **Worktrees:** as in [section 8.4](#84-worktrees). A second task in flight gets its own worktree, never a branch
