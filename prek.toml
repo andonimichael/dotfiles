@@ -20,5 +20,6 @@ hooks = [
     { id = 'shfmt', name = 'shfmt', language = 'system', entry = 'mise exec -- shfmt --write --indent 4', files = '\.sh(\.tmpl)?$|(^|/)executable_' },
     # shellcheck does not support zsh, and shfmt cannot recognize zsh from chezmoi's file names.
     { id = 'shfmt-zsh', name = 'shfmt (zsh)', language = 'system', entry = 'mise exec -- shfmt --write --indent 4 --language-dialect zsh', files = '\.zsh$|(^|/)dot_z(shenv|profile|shrc)$' },
+    { id = 'prettier', name = 'prettier', language = 'system', entry = 'mise exec -- prettier --write --log-level warn', files = '\.(json|md|ya?ml)$' },
     { id = 'gitleaks', name = 'gitleaks', language = 'system', entry = 'mise exec -- gitleaks git --pre-commit --staged --redact --verbose --no-banner', pass_filenames = false, always_run = true },
 ]

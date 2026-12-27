@@ -37,7 +37,7 @@ and it never holds project conventions, which belong to a project template.
 | 4   | Homebrew's `brew bundle` is the package inventory                                                                                                                                            | Agreed | The standard for macOS packages                                                                                                                          |
 | 5   | mise is the only runtime manager                                                                                                                                                             | Agreed | Replaces pyenv, Homebrew Node, the `n` package and the Intel JDKs                                                                                        |
 | 6   | A five-day release cooldown applies globally in every package manager that supports one                                                                                                      | Agreed | Supply-chain defense moves from per-project habit to machine default                                                                                     |
-| 7   | Secrets are Mac-native: Secure Enclave, Keychain and Touch ID. Doppler holds project secrets                                                                                | Agreed | Hardware-backed keys and no new vendor                                                                                                                   |
+| 7   | Secrets are Mac-native: Secure Enclave, Keychain and Touch ID. Doppler holds project secrets                                                                                                 | Agreed | Hardware-backed keys and no new vendor                                                                                                                   |
 | 8   | Added: Secretive, difftastic, DBeaver, Time Machine, dust, bat, ripgrep and Apple's `container`                                                                                              | Agreed | Each fills a gap found in the inventory                                                                                                                  |
 | 9   | No lazygit. Zed's git panel and Rex cover it                                                                                                                                                 | Agreed | Avoids a third git interface                                                                                                                             |
 | 10  | AWS profiles are a separate exercise                                                                                                                                                         | Agreed | Deserves its own deep design                                                                                                                             |
@@ -98,8 +98,9 @@ dotfiles/                                   ~/code/projects/personal/dotfiles
 ├── README.md
 ├── AGENTS.md, CLAUDE.md                    rules for agents working on this repository
 ├── docs/ARCHITECTURE.md                    this document
-├── mise.toml                               tools for developing this repository
-├── prek.toml                               shellcheck, shfmt, gitleaks, JSON and TOML checks
+├── mise.toml, mise.lock, .mise/locks/      tools for developing this repository, with their checksums
+├── .prettierrc, .prettierignore            the house style, linked to home/dot_prettierrc
+├── prek.toml                               shellcheck, shfmt, Prettier, gitleaks, JSON and TOML checks
 ├── .github/workflows/ci.yml
 └── home/
     ├── .chezmoi.toml.tmpl                  sourceDir and symlink mode
@@ -255,7 +256,7 @@ installed beside it as the modern alternative for new documents.
 | adobe-creative-cloud                                                                           | Not wanted                                                                                                                 |
 | 1Blocker                                                                                       | Not wanted                                                                                                                 |
 | antigravity (desktop app)                                                                      | Not wanted. Only its command line tool is installed                                                                        |
-| authy                                                                                          | Not wanted                                                                                                |
+| authy                                                                                          | Not wanted                                                                                                                 |
 | sequel-pro                                                                                     | Abandoned. Replaced by DBeaver                                                                                             |
 | devin-desktop (formerly Windsurf)                                                              | Not wanted                                                                                                                 |
 | grok-build-app (formerly Cursor)                                                               | Not wanted                                                                                                                 |
@@ -623,14 +624,14 @@ Secrets are never exported into the shell environment. Each one is fetched for t
 
 ### 9.1 Where Secrets Live
 
-| Secret                            | Home                                                  | Use                                                                                                                                                       |
-| --------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SSH login keys                    | Secure Enclave through Secretive, with Touch ID       | [Section 9.3](#93-ssh-keys)                                                                                                                               |
-| GitHub token                      | Keychain, stored by `gh`                              | `GH_TOKEN=$(gh auth token) <command>`                                                                                                                     |
-| Other personal tokens             | Login Keychain, named `<vendor>-<account_name>`       | `security add-generic-password -a "$USER" -s <vendor>-<account_name> -w` to store, `security find-generic-password -s <vendor>-<account_name> -w` to read |
-| Project secrets                   | Doppler                                               | `doppler setup` per directory, `dp` to run                                                                                                                |
-| `sudo`                            | Touch ID through `pam_tid` in `/etc/pam.d/sudo_local` | Set up by hand on each machine                                                                                                                            |
-| This repository                   | Nothing                                               | gitleaks runs in prek and CI                                                                                                                              |
+| Secret                | Home                                                  | Use                                                                                                                                                       |
+| --------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SSH login keys        | Secure Enclave through Secretive, with Touch ID       | [Section 9.3](#93-ssh-keys)                                                                                                                               |
+| GitHub token          | Keychain, stored by `gh`                              | `GH_TOKEN=$(gh auth token) <command>`                                                                                                                     |
+| Other personal tokens | Login Keychain, named `<vendor>-<account_name>`       | `security add-generic-password -a "$USER" -s <vendor>-<account_name> -w` to store, `security find-generic-password -s <vendor>-<account_name> -w` to read |
+| Project secrets       | Doppler                                               | `doppler setup` per directory, `dp` to run                                                                                                                |
+| `sudo`                | Touch ID through `pam_tid` in `/etc/pam.d/sudo_local` | Set up by hand on each machine                                                                                                                            |
+| This repository       | Nothing                                               | gitleaks runs in prek and CI                                                                                                                              |
 
 AWS credentials and EC2 access are part 2.
 
@@ -705,7 +706,9 @@ has no config of its own:
 | `~/.config/ruff/ruff.toml` | 120 columns, 4 spaces, single quotes                     |
 | `~/.prettierrc`            | 120 columns, 4 spaces, single quotes, no trailing commas |
 
-Projects carry their style in `pyproject.toml` and their Prettier config, and no `.editorconfig` is checked in.
+Projects carry their style in `pyproject.toml` and their Prettier config, and no `.editorconfig` is checked in. This
+repository links its `.prettierrc` to the house style, and a hook runs Prettier on Markdown, JSON and YAML. Files that
+another tool writes, such as Claude's `settings.json`, are in `.prettierignore`.
 Terraform and OpenTofu files use the 2 spaces their formatter enforces.
 
 ### 10.3 Keys

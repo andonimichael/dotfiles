@@ -40,7 +40,8 @@ gh ssh-key add ~/.ssh/github-andonimichael.pub --title "github-andonimichael-$(h
 | `.chezmoiroot`                                 | Tells chezmoi to apply only `home/`              |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The design                                       |
 | [`AGENTS.md`](AGENTS.md)                       | Rules for agents working on this repository      |
-| `mise.toml`, `mise.lock`                       | Pinned versions of the development tools         |
+| `mise.toml`, `mise.lock`, `.mise/`             | Pinned versions of the development tools         |
+| `.prettierrc`, `.prettierignore`               | How Prettier formats this repository             |
 | `prek.toml`                                    | The checks that run on each commit               |
 | `.github/workflows/ci.yml`                     | The same checks on each pull request             |
 

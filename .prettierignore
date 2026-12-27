@@ -1,0 +1,6 @@
+# Claude and gh write these files in their own format.
+home/dot_claude/settings.json
+home/dot_config/gh/config.yml
+
+# mise writes its lock files.
+.mise/
