@@ -2,11 +2,16 @@
 # Weekly package check hash: {{ include "private_Library/LaunchAgents/local.dotfiles.check-packages.plist.tmpl" | sha256sum }}
 set -euo pipefail
 
+has_failed=false
+
 start_at_login() {
     local service=$1 port=$2
 
     if [[ ! -d "/opt/homebrew/opt/$service" ]]; then
         echo "$service is not installed, so it will not start at login."
+        if grep -q "^brew '$service'" "$HOME/.config/homebrew/Brewfile"; then
+            has_failed=true
+        fi
         return
     fi
 
@@ -39,3 +44,8 @@ load_package_check() {
 start_at_login postgresql@18 5432
 start_at_login redis 6379
 load_package_check
+
+# Homebrew can still be missing a package. Failing makes the next apply try again.
+if [[ "$has_failed" == true ]]; then
+    exit 1
+fi
