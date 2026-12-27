@@ -1,5 +1,6 @@
 [settings]
 minimum_release_age = '5d'
+locked_scopes = ['project']
 trusted_config_paths = ['~/code/projects']
 
 [tools]

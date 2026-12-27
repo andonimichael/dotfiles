@@ -272,6 +272,7 @@ needed there, with loose versions:
 ```toml
 [settings]
 minimum_release_age = '5d'
+locked_scopes = ['project']
 trusted_config_paths = ['~/code/projects']
 
 [tools]
@@ -290,6 +291,8 @@ terraform = 'latest'
   of Expo apps, which also sets `JAVA_HOME` and removes the `java_home` call from every shell start. OpenTofu,
   Terraform and eas-cli for ad hoc commands.
 - **OpenTofu is the default for new projects.** Existing Terraform projects stay on Terraform.
+- **Projects can lock their tools.** `locked_scopes` applies a project's `locked = true` to its own tools only, so the
+  global ones keep working there.
 - **Not global:** prek and Poetry. Each repository that uses them pins them in its own `mise.toml`. Terraform
   repositories pin their exact version the same way, such as `~> 1.5.7`.
 
