@@ -1,6 +1,6 @@
 # Dotfiles
 
-This repository sets up Andoni's Mac and keeps every machine in step. [chezmoi](https://www.chezmoi.io) applies the
+This repository sets up my Mac and keeps every machine in step. [chezmoi](https://www.chezmoi.io) applies the
 files in `home/` to the home directory.
 
 ## Set Up a New Mac
@@ -71,7 +71,7 @@ change the path, run `chezmoi init --prompt`.
 Each line holds an address and a folder under `~/code`. A folder that exists is left alone.
 
 ```
-https://github.com/andonimichael/dotfiles.git projects/personal/dotfiles
+https://github.com/octocat/hello-world.git projects/personal/hello-world
 ```
 
 To write the list from the repositories already on a Mac:

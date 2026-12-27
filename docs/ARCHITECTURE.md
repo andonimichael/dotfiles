@@ -1,9 +1,8 @@
 # Dotfiles Architecture
 
-**Current status (2026-12-24):** The design is approved and is being built phase by phase, following the
-[roadmap](#15-roadmap).
+This document describes how the repository works and why.
 
-This repository turns a fresh Mac into Andoni's working machine and keeps every machine in step afterwards. It holds
+This repository turns a fresh Mac into your working machine and keeps every machine in step afterwards. It holds
 the shell, git, packages, runtimes, editors, terminal, agent configuration and macOS settings. It never holds secrets,
 and it never holds project conventions, which belong to a project template.
 
@@ -29,38 +28,38 @@ and it never holds project conventions, which belong to a project template.
 
 ## 0. Summary of Decisions
 
-| #   | Decision                                                                                                                                                                                     | Status | Why                                                                                                                                                      |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | chezmoi manages the dotfiles                                                                                                                                                                 | Agreed | The most widely adopted dedicated manager. Templates, setup scripts, external repositories and Keychain access are built in, so no custom glue is needed |
-| 2   | The repository stays `andonimichael/dotfiles`. Its contents are replaced, and the old history is removed before it becomes public                                                            | Agreed | `dotfiles` is the convention, and `chezmoi init andonimichael` resolves to it                                                                            |
-| 3   | The repository lives at `~/code/projects/personal/dotfiles` and is chezmoi's source directory                                                                                                | Agreed | It sits beside every other repository and is edited like one                                                                                             |
-| 4   | Homebrew's `brew bundle` is the package inventory                                                                                                                                            | Agreed | The standard for macOS packages                                                                                                                          |
-| 5   | mise is the only runtime manager                                                                                                                                                             | Agreed | Replaces pyenv, Homebrew Node, the `n` package and the Intel JDKs                                                                                        |
-| 6   | A five-day release cooldown applies globally in every package manager that supports one                                                                                                      | Agreed | Supply-chain defense moves from per-project habit to machine default                                                                                     |
-| 7   | Secrets are Mac-native: Secure Enclave, Keychain and Touch ID. Doppler holds project secrets                                                                                                 | Agreed | Hardware-backed keys and no new vendor                                                                                                                   |
-| 8   | Added: Secretive, difftastic, DBeaver, Time Machine, dust, bat, ripgrep and Apple's `container`                                                                                              | Agreed | Each fills a gap found in the inventory                                                                                                                  |
-| 9   | No lazygit. Zed's git panel and Rex cover it                                                                                                                                                 | Agreed | Avoids a third git interface                                                                                                                             |
-| 10  | AWS profiles are a separate exercise                                                                                                                                                         | Agreed | Deserves its own deep design                                                                                                                             |
-| 11  | chezmoi runs in symlink mode                                                                                                                                                                 | Agreed | Settings that apps edit themselves (Zed, VS Code, Claude) show up as git diffs to review                                                                 |
-| 12  | Three layers: machine, personal and project                                                                                                                                                  | Agreed | Each fact gets one home. This repository owns only the first two                                                                                         |
-| 13  | One personal `AGENTS.md` serves every agent. It holds the working agreements and the coding and testing standards shared by every repository                                                 | Agreed | Ends a dozen hand-copied repository files drifting apart, and starts from the newest version of the rules                                                |
-| 14  | By default agents leave git to Andoni, who reads, stages and commits. They stage or commit when asked. Claude asks before every push, merge, rebase and pull request, and never force pushes | Agreed | A strong default, not a forced rule                                                                                                                      |
-| 15  | Editors format on save with each project's own tools, and with the house style where a project has no config                                                                                 | Agreed | Same output as the hooks, so personal editor settings never change a diff and files arrive formatted before review                                       |
-| 16  | Terraform stays installed, through mise, beside OpenTofu                                                                                                                                     | Agreed | Existing infrastructure still uses it. Homebrew no longer serves it                                                                                      |
-| 17  | Sublime Text, VS Code and LaTeX stay. Typst and the fonts in section 5.2 are added. Authy, Adobe Creative Cloud and 1Blocker go                                                              | Agreed | Review of section 5                                                                                                                                      |
-| 18  | The global mise config lists only tools used outside projects, with loose versions under the cooldown                                                                                        | Agreed | Projects own exact pins. Global pins would repeat them and need manual bumps                                                                             |
-| 19  | mise trusts `~/code/projects` only, never the third-party clones in `~/code/reference`                                                                                                       | Agreed | A trusted `mise.toml` can run code on `cd`                                                                                                               |
-| 20  | zsh with no framework. Aliases are for humans only, zoxide replaces directory aliases and the prompt uses git's `git-prompt.sh`                                                              | Agreed | Review of section 7                                                                                                                                      |
-| 21  | One git identity, `Andoni Michael Garcia <andoni.m.garcia@gmail.com>`                                                                                                                        | Agreed | Others can be added later                                                                                                                                |
-| 22  | Linear history: trunk-based, rebase only, no merge commits, every commit self-contained                                                                                                      | Agreed | Each commit on `main` stands alone                                                                                                                       |
-| 23  | Worktrees live in `~/code/projects/worktrees/<repository>/<name>` and are driven by `gwa`, `claudew`, `rexw`, `rexc` and `gwrm`                                                              | Agreed | One convention for people and every agent, kept apart from the main checkouts ([section 8.4](#84-worktrees))                                             |
-| 24  | Each worktree gets a stable port offset from a hash of its name                                                                                                                              | Agreed | Parallel dev servers never collide                                                                                                                       |
-| 25  | The global ignore holds only personal files. Build output belongs to each repository                                                                                                         | Agreed | Collaborators get the same ignores                                                                                                                       |
-| 26  | Accounts are named `<vendor>-<account_name>` everywhere, with one SSH key per account per machine and connections shared for 15 minutes                                                      | Agreed | Projects can move to their own accounts cleanly                                                                                                          |
-| 30  | One editor spec: Fira Code, 120 columns, 4 spaces, format on save, and basedpyright, ruff and mypy for Python                                                                                | Agreed | Review of section 10                                                                                                                                     |
-| 31  | Every commit starts with exactly one lowercase module tag                                                                                                                                    | Agreed | One convention in every repository                                                                                                                       |
-| 32  | Every change lands through a pull request merged by rebase. Commits are not signed                                                                                                           | Agreed | Public repositories enforce it. Private ones follow it on the free plan                                                                                  |
-| 33  | Code folders follow purpose. `~/code/projects` holds your work and `~/code/reference` holds other people's code                                                                              | Agreed | Trust follows the folder, and a change of GitHub owner moves nothing ([section 6.2](#62-code-folders-and-trust))                                         |
+| #   | Decision                                                                                                                                                                                   | Status | Why                                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | chezmoi manages the dotfiles                                                                                                                                                               | Agreed | The most widely adopted dedicated manager. Templates, setup scripts, external repositories and Keychain access are built in, so no custom glue is needed |
+| 2   | The repository stays `<account_name>/dotfiles`. It holds everything chezmoi applies                                                                                                        | Agreed | `dotfiles` is the convention, and `chezmoi init <account_name>` resolves to it                                                                           |
+| 3   | The repository lives at `~/code/projects/personal/dotfiles` and is chezmoi's source directory                                                                                              | Agreed | It sits beside every other repository and is edited like one                                                                                             |
+| 4   | Homebrew's `brew bundle` is the package inventory                                                                                                                                          | Agreed | The standard for macOS packages                                                                                                                          |
+| 5   | mise is the only runtime manager                                                                                                                                                           | Agreed | Replaces pyenv, Homebrew Node, the `n` package and the Intel JDKs                                                                                        |
+| 6   | A five-day release cooldown applies globally in every package manager that supports one                                                                                                    | Agreed | Supply-chain defense moves from per-project habit to machine default                                                                                     |
+| 7   | Secrets are Mac-native: Secure Enclave, Keychain and Touch ID. Doppler holds project secrets                                                                                               | Agreed | Hardware-backed keys and no new vendor                                                                                                                   |
+| 8   | Added: Secretive, difftastic, DBeaver, Time Machine, dust, bat, ripgrep and Apple's `container`                                                                                            | Agreed | Each fills a gap found in the inventory                                                                                                                  |
+| 9   | No lazygit. Zed's git panel and Rex cover it                                                                                                                                               | Agreed | Avoids a third git interface                                                                                                                             |
+| 10  | AWS profiles are a separate exercise                                                                                                                                                       | Agreed | Deserves its own deep design                                                                                                                             |
+| 11  | chezmoi runs in symlink mode                                                                                                                                                               | Agreed | Settings that apps edit themselves (Zed, VS Code, Claude) show up as git diffs to review                                                                 |
+| 12  | Three layers: machine, personal and project                                                                                                                                                | Agreed | Each fact gets one home. This repository owns only the first two                                                                                         |
+| 13  | One personal `AGENTS.md` serves every agent. It holds the working agreements and the coding and testing standards shared by every repository                                               | Agreed | Ends a dozen hand-copied repository files drifting apart, and starts from the newest version of the rules                                                |
+| 14  | By default agents leave git to you. You read, stage and commit, and they stage or commit when asked. Claude asks before every push, merge, rebase and pull request, and never force pushes | Agreed | A strong default, not a forced rule                                                                                                                      |
+| 15  | Editors format on save with each project's own tools, and with the house style where a project has no config                                                                               | Agreed | Same output as the hooks, so personal editor settings never change a diff and files arrive formatted before review                                       |
+| 16  | Terraform stays installed, through mise, beside OpenTofu                                                                                                                                   | Agreed | Existing infrastructure still uses it. Homebrew no longer serves it                                                                                      |
+| 17  | Sublime Text, VS Code and LaTeX stay. Typst and the fonts in section 5.2 are added. Authy, Adobe Creative Cloud and 1Blocker go                                                            | Agreed | Review of section 5                                                                                                                                      |
+| 18  | The global mise config lists only tools used outside projects, with loose versions under the cooldown                                                                                      | Agreed | Projects own exact pins. Global pins would repeat them and need manual bumps                                                                             |
+| 19  | mise trusts `~/code/projects` only, never the third-party clones in `~/code/reference`                                                                                                     | Agreed | A trusted `mise.toml` can run code on `cd`                                                                                                               |
+| 20  | zsh with no framework. Aliases are for humans only, zoxide replaces directory aliases and the prompt uses git's `git-prompt.sh`                                                            | Agreed | Review of section 7                                                                                                                                      |
+| 21  | One git identity for every repository                                                                                                                                                      | Agreed | Others can be added later                                                                                                                                |
+| 22  | Linear history: trunk-based, rebase only, no merge commits, every commit self-contained                                                                                                    | Agreed | Each commit on `main` stands alone                                                                                                                       |
+| 23  | Worktrees live in `~/code/projects/worktrees/<repository>/<name>` and are driven by `gwa`, `claudew`, `rexw`, `rexc` and `gwrm`                                                            | Agreed | One convention for people and every agent, kept apart from the main checkouts ([section 8.4](#84-worktrees))                                             |
+| 24  | Each worktree gets a stable port offset from a hash of its name                                                                                                                            | Agreed | Parallel dev servers never collide                                                                                                                       |
+| 25  | The global ignore holds only personal files. Build output belongs to each repository                                                                                                       | Agreed | Collaborators get the same ignores                                                                                                                       |
+| 26  | Accounts are named `<vendor>-<account_name>` everywhere, with one SSH key per account per machine and connections shared for 15 minutes                                                    | Agreed | Projects can move to their own accounts cleanly                                                                                                          |
+| 30  | One editor spec: Fira Code, 120 columns, 4 spaces, format on save, and basedpyright, ruff and mypy for Python                                                                              | Agreed | Review of section 10                                                                                                                                     |
+| 31  | Every commit starts with exactly one lowercase module tag                                                                                                                                  | Agreed | One convention in every repository                                                                                                                       |
+| 32  | Every change lands through a pull request merged by rebase. Commits are not signed                                                                                                         | Agreed | Public repositories enforce it. Private ones follow it on the free plan                                                                                  |
+| 33  | Code folders follow purpose. `~/code/projects` holds your work and `~/code/reference` holds other people's code                                                                            | Agreed | Trust follows the folder, and a change of GitHub owner moves nothing ([section 6.2](#62-code-folders-and-trust))                                         |
 
 ## 1. Principles
 
@@ -80,7 +79,7 @@ and it never holds project conventions, which belong to a project template.
 | Layer    | Holds                                                                                 | Lives in                                                             |
 | -------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Machine  | Shell, git, packages, runtimes, editors, terminal, fonts, macOS settings and services | This repository, applied by chezmoi                                  |
-| Personal | How agents work with Andoni, and the standards shared by every repository             | `~/.config/agents/AGENTS.md` and `WORKFLOW.md`, from this repository |
+| Personal | How agents work with you, and the standards shared by every repository                | `~/.config/agents/AGENTS.md` and `WORKFLOW.md`, from this repository |
 | Project  | Project-specific conventions, toolchain pins, hooks and supply-chain settings         | A project template and its managed `AGENTS.md` block                 |
 
 The global instructions hold every rule that applies everywhere, and a repository's own instructions win over them. A
@@ -261,37 +260,37 @@ Terraform) come from mise, never Homebrew ([section 6](#6-runtimes-and-supply-ch
 | font-jetbrains-mono            | An alternative coding font                                                                                    |
 | font-inter                     | The standard interface face for web work and design files                                                     |
 | font-sf-pro, font-sf-mono      | Apple's system faces, for designing Expo screens in Figma that match iOS                                      |
-| font-philosopher, font-roboto  | Kept from today's Brewfile                                                                                    |
+| font-philosopher, font-roboto  | Used in documents                                                                                             |
 
 Brand fonts belong in the project that uses them, so they stay out of the Brewfile.
 
 ### 5.3 LaTeX and Typst
 
-MacTeX is a TeX distribution, not an editor. The proposal keeps the full TeX Live through `mactex-no-gui` and edits in
+MacTeX is a TeX distribution, not an editor. This setup keeps the full TeX Live through `mactex-no-gui` and edits in
 VS Code with the LaTeX Workshop extension, the most widely used local LaTeX setup. Zed's LaTeX extension works too.
 TeXstudio is disabled in Homebrew, and the full `mactex` cask only adds older GUI apps such as TeXShop. Typst is
 installed beside it as the modern alternative for new documents.
 
 ### 5.4 Left Out
 
-| Removal                                                                                        | Reason                                                                                                                     |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Dead taps `homebrew/cask`, `homebrew/cask-fonts`, `AdoptOpenJDK/openjdk`                       | Merged or abandoned                                                                                                        |
-| node@22, pnpm, uv, prek, pyenv, pipx, python@3.11, openjdk@17, the AdoptOpenJDK 8 and 11 casks | mise and uv own runtimes and project tools                                                                                 |
-| terraform (formula)                                                                            | Homebrew no longer serves it. The installed 1.5.7 is left over from before it was removed. mise installs Terraform instead |
-| the_silver_searcher, zsh-git-prompt, maven                                                     | Replaced by ripgrep and git's own `git-prompt.sh`. No Java builds remain                                                   |
-| docker, docker-desktop                                                                         | Receipts with no app behind them                                                                                           |
-| intellij-idea-ce, pycharm-ce and their settings                                                | Discontinued, apps already gone                                                                                            |
-| adobe-creative-cloud                                                                           | Not wanted                                                                                                                 |
-| 1Blocker                                                                                       | Not wanted                                                                                                                 |
-| antigravity (desktop app)                                                                      | Not wanted. Only its command line tool is installed                                                                        |
-| authy                                                                                          | Not wanted                                                                                                                 |
-| sequel-pro                                                                                     | Abandoned. Replaced by DBeaver                                                                                             |
-| devin-desktop (formerly Windsurf)                                                              | Not wanted                                                                                                                 |
-| grok-build-app (formerly Cursor)                                                               | Not wanted                                                                                                                 |
-| flux (old cask)                                                                                | Duplicated                                                                                                                 |
-| mysql, mysql@8.4, mongodb-community                                                            | No current repository uses them                                                                                            |
-| mactex                                                                                         | Replaced by mactex-no-gui                                                                                                  |
+| Removal                                                                                        | Reason                                                                   |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Dead taps `homebrew/cask`, `homebrew/cask-fonts`, `AdoptOpenJDK/openjdk`                       | Merged or abandoned                                                      |
+| node@22, pnpm, uv, prek, pyenv, pipx, python@3.11, openjdk@17, the AdoptOpenJDK 8 and 11 casks | mise and uv own runtimes and project tools                               |
+| terraform (formula)                                                                            | Homebrew no longer serves it. mise installs Terraform instead            |
+| the_silver_searcher, zsh-git-prompt, maven                                                     | Replaced by ripgrep and git's own `git-prompt.sh`. No Java builds remain |
+| docker, docker-desktop                                                                         | Receipts with no app behind them                                         |
+| intellij-idea-ce, pycharm-ce and their settings                                                | Discontinued, apps already gone                                          |
+| adobe-creative-cloud                                                                           | Not wanted                                                               |
+| 1Blocker                                                                                       | Not wanted                                                               |
+| antigravity (desktop app)                                                                      | Not wanted. Only its command line tool is installed                      |
+| authy                                                                                          | Not wanted                                                               |
+| sequel-pro                                                                                     | Abandoned. Replaced by DBeaver                                           |
+| devin-desktop (formerly Windsurf)                                                              | Not wanted                                                               |
+| grok-build-app (formerly Cursor)                                                               | Not wanted                                                               |
+| flux (old cask)                                                                                | Duplicated                                                               |
+| mysql, mysql@8.4, mongodb-community                                                            | No current repository uses them                                          |
+| mactex                                                                                         | Replaced by mactex-no-gui                                                |
 
 These are left out of the Brewfile. Nothing here uninstalls them.
 
@@ -397,8 +396,8 @@ scripts assume POSIX shells.
 | `conf.d/functions.zsh` | `dp`, `svc` and the worktree helpers                                       |
 | `local.zsh`            | Untracked, for machine-only settings                                       |
 
-**Agents get a clean shell.** Claude Code sets `CLAUDECODE=1` and loads the user's aliases into its shell. Today that
-breaks `diff` (aliased to the missing `colordiff`) and changes `ls` output. Aliases load only when `CLAUDECODE` is
+**Agents get a clean shell.** Claude Code sets `CLAUDECODE=1` and loads the user's aliases into its shell. Aliases
+such as `ls` with color would change the output that an agent reads. Aliases load only when `CLAUDECODE` is
 unset.
 
 **Environment:** `EDITOR=vim`, `HOMEBREW_NO_ANALYTICS=1`, `HOMEBREW_BUNDLE_FILE`, and `RIPGREP_CONFIG_PATH`. Removed:
@@ -443,18 +442,18 @@ aliases in section 7.2.
 
 ### 7.5 Prompt
 
-The prompt keeps today's layout and uses git's own `git-prompt.sh`, which ships with git and supports zsh. It shows
+The prompt uses git's own `git-prompt.sh`, which ships with git and supports zsh. It shows
 exactly the markers wanted: `*` for unstaged changes, `+` for staged changes, nothing when clean, and the state of an
 operation in progress. The rest is plain zsh, with no extra tool.
 
 ```
-[andoni:my-app] (main)                        clean
-[andoni:my-app] (main*)                       unstaged changes
-[andoni:my-app] (main+)                       everything staged
-[andoni:my-app] (main*+|REBASE 2/5)           unstaged and staged changes during a rebase
-[andoni:my-app] (main*) 14s ✗ 1                      the last command took 14 seconds and exited with 1
-[andoni:api] (my-app:andoni/payments)         inside a linked worktree of my-app
-[andoni@mini:my-app] (main) &1                over SSH, with one background job
+[you:my-app] (main)                        clean
+[you:my-app] (main*)                       unstaged changes
+[you:my-app] (main+)                       everything staged
+[you:my-app] (main*+|REBASE 2/5)           unstaged and staged changes during a rebase
+[you:my-app] (main*) 14s ✗ 1               the last command took 14 seconds and exited with 1
+[you:api] (my-app:you/payments)            inside a linked worktree of my-app
+[you@mini:my-app] (main) &1                over SSH, with one background job
 $
 ```
 
@@ -466,7 +465,7 @@ $
 | Duration    | Shown for commands that ran longer than three seconds                                                                                             |
 | Failure     | The exit code appears in red on the information line, directly under the failed output. `$` stays neutral                                         |
 | Jobs        | `&` and a count when background jobs exist                                                                                                        |
-| Second line | `$` on its own line, as today                                                                                                                     |
+| Second line | `$` on its own line                                                                                                                               |
 | Not shown   | Untracked files, stashes, upstream distance, language versions, Python environments and the clock                                                 |
 
 The `zsh-git-prompt` plugin is removed. It was loaded but never used, so the old prompt showed the branch without its
@@ -484,8 +483,8 @@ The config moves to `~/.config/git/config`, and `~/.gitignore` merges into `~/.c
 
 | Setting                                                   | Value                                                         | Why                                                                                                                                                                             |
 | --------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `user.name`                                               | `Andoni Michael Garcia`                                       | One identity for every repository for now. More can be added later                                                                                                              |
-| `user.email`                                              | `andoni.m.garcia@gmail.com`                                   | Links commits to the GitHub account                                                                                                                                             |
+| `user.name`                                               | Your name                                                     | One identity for every repository for now. More can be added later                                                                                                              |
+| `user.email`                                              | Your email                                                    | Links commits to the GitHub account                                                                                                                                             |
 | `init.defaultBranch`                                      | `main`                                                        | Kept                                                                                                                                                                            |
 | `url.git@github-<account_name>:<account_name>/.insteadOf` | Both GitHub URL forms for that owner                          | Picks the right account and key ([section 9.3](#93-ssh-keys))                                                                                                                   |
 | `url.git@github.com:.insteadOf`                           | `https://github.com/`                                         | Kept. GitHub always uses SSH                                                                                                                                                    |
@@ -567,10 +566,10 @@ checkout being reviewed.
 
 ```
 ~/code/projects/
-├── personal/my-app/                main checkout, always on main
+├── personal/my-app/                        main checkout, always on main
 ├── professional/store/
 └── worktrees/
-    ├── my-app/payments/            branch <username>/payments
+    ├── my-app/payments/                    branch <username>/payments
     └── store/checkout/
 ```
 
@@ -647,7 +646,8 @@ stable offset.
 - **Use:** each service adds the offset to its default port, so web on 5173 runs on 5173 plus the offset and the API on
   8000 runs on 8000 plus the offset. A single offset covers repositories with several services.
 
-Every dev server accepting `--port` and reading `WORKTREE_PORT_OFFSET` is a project convention. It belongs in a project template.
+Every dev server accepting `--port` and reading `WORKTREE_PORT_OFFSET` is a project convention. It belongs in a project
+template.
 
 ## 9. Secrets and Account Access
 
@@ -664,12 +664,12 @@ Secrets are never exported into the shell environment. Each one is fetched for t
 | `sudo`                | Touch ID through `pam_tid` in `/etc/pam.d/sudo_local` | Set up by hand on each machine                                                                                                                            |
 | This repository       | Nothing                                               | gitleaks runs in prek and CI                                                                                                                              |
 
-AWS credentials and EC2 access are part 2.
+AWS credentials and EC2 access are not covered yet.
 
 ### 9.2 Account Names
 
-Every account on every vendor is named `<vendor>-<account_name>`, such as `github-andonimichael`, `aws-my-app` or
-`cloudflare-andonimichael`. SSH hosts, Secretive keys, Keychain items and CLI profiles all use that name. A project that
+Every account on every vendor is named `<vendor>-<account_name>`, such as `github-octocat`, `aws-my-app` or
+`cloudflare-octocat`. SSH hosts, Secretive keys, Keychain items and CLI profiles all use that name. A project that
 moves to its own account adds a new name and changes nothing else.
 
 ### 9.3 SSH Keys
@@ -682,10 +682,10 @@ moves to its own account adds a new name and changes nothing else.
 
 ```
 # ~/.ssh/config
-Host github-andonimichael github.com
+Host github-<account_name> github.com
     HostName github.com
     User git
-    IdentityFile ~/.ssh/github-andonimichael.pub
+    IdentityFile ~/.ssh/github-<account_name>.pub
 
 Host *
     IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
@@ -699,9 +699,9 @@ Host *
 
 ```ini
 # ~/.config/git/config
-[url "git@github-andonimichael:andonimichael/"]
-    insteadOf = https://github.com/andonimichael/
-    insteadOf = git@github.com:andonimichael/
+[url "git@github-<account_name>:<account_name>/"]
+    insteadOf = https://github.com/<account_name>/
+    insteadOf = git@github.com:<account_name>/
 ```
 
 ## 10. Editors and Terminal
@@ -938,8 +938,8 @@ New private repositories keep only project-specific rules in their `AGENTS.md`. 
     1. The agent implements with tests and runs every check until it passes.
     2. A clean subagent reviews the change set. The arxitect reviewers review architecture and API changes.
     3. The agent reports every finding, fixes the ones it agrees with and hands off with a summary and a suggested commit message.
-    4. Andoni reviews and stages while reviewing.
-    5. Andoni commits, or asks the agent to.
+    4. You review and stage while reviewing.
+    5. You commit, or ask the agent to.
 - **Linear history:** trunk-based, rebase only, never a merge commit. Landing follows
   [section 8.3](#83-landing-changes).
 - **Self-contained commits:** every commit builds and passes every check on its own.
@@ -1014,8 +1014,8 @@ New private repositories keep only project-specific rules in their `AGENTS.md`. 
 ```
 
 - **Ask** stops for approval every time. Installs from a lockfile, such as `pnpm install` and `uv sync`, do not ask.
-- **Deny** always blocks, even when Andoni asks for the action. Those commands are run by hand.
-- **Auto mode** blocks the actions in `soft_deny` until Andoni asks for them. There is no allow list.
+- **Deny** always blocks, even when you ask for the action. Those commands are run by hand.
+- **Auto mode** blocks the actions in `soft_deny` until you ask for them. There is no allow list.
 
 Other settings:
 
@@ -1026,7 +1026,7 @@ Other settings:
 **Status line:** `~/.claude/statusline.py` prints two lines.
 
 ```
-[Opus 5.6:medium] andoni:my-app:main | +42 -7
+[Opus 5.6:medium] you:my-app:main | +42 -7
 ▓▓▓▓▓▓▓░░░ 72% | $1.84 | 0:41:07 | 58210 In | 9304 Out
 ```
 
@@ -1039,7 +1039,7 @@ Other settings:
 Inside a worktree, the location matches the shell prompt and names the main repository beside the branch.
 
 ```
-[Opus 5.6:medium] andoni:payments (my-app:andoni/payments) | +42 -7
+[Opus 5.6:medium] you:payments (my-app:you/payments) | +42 -7
 ```
 
 The location follows the session when it moves into a worktree.
@@ -1047,9 +1047,8 @@ The location follows the session when it moves into a worktree.
 ### 11.4 Other Agents
 
 - **Codex:** `config.toml` and `rules/dotfiles.rules` are versioned. Both are copied, because Codex ignores linked rules
-  and saves project paths in its config. Approvals saved in Codex go to its own `rules/default.rules`. The `rules/`
-  directory and the old `default.rules` are owned by root today and need fixing by hand.
-    - Commands run in a sandbox without network access, and Andoni reviews every approval.
+  and saves project paths in its config. Approvals saved in Codex go to its own `rules/default.rules`.
+    - Commands run in a sandbox without network access, and you review every approval.
     - The sandbox blocks every `.env*` file on the Mac, for reading and writing.
     - The rules forbid `sudo` and force pushes. They ask before commits, pushes, merges, rebases, pull requests, recursive
       or forced `rm`, `curl`, `wget` and the package commands Claude asks for. There are no allow rules.
@@ -1134,7 +1133,7 @@ Everything else was confirmed against documentation and source code. These need 
 
 ## 15. Roadmap
 
-Every commit only changes files in this repository. Nothing reaches the Mac until Andoni runs `chezmoi apply`. Each phase is
+Every commit only changes files in this repository. Nothing reaches the Mac until you run `chezmoi apply`. Each phase is
 one pull request.
 
 ### 15.1 Repository
@@ -1166,10 +1165,10 @@ one pull request.
 
 ### 15.4 Secrets
 
-| #   | Commit                              | Contents                                                |
-| --- | ----------------------------------- | ------------------------------------------------------- |
-| 13  | `[ssh] Add account aliases`         | The SSH config for Secretive and `github-andonimichael` |
-| 14  | `[git] Choose the account by owner` | The URL rules in section 9.3                            |
+| #   | Commit                              | Contents                                            |
+| --- | ----------------------------------- | --------------------------------------------------- |
+| 13  | `[ssh] Add account aliases`         | The SSH config for Secretive and the GitHub account |
+| 14  | `[git] Choose the account by owner` | The URL rules in section 9.3                        |
 
 ### 15.5 Agents
 
@@ -1215,10 +1214,8 @@ one pull request.
 | 37  | `[docs] Remove personal details`     | Personal names and private details leave the docs                  |
 | 38  | `[repository] Explain how to fork`   | What to change in a fork, in the README                            |
 
-The old history is removed before the repository becomes public, and Andoni does the force push.
-
 ## 16. Out of Scope
 
-- **AWS profiles** are part 2.
+- **AWS profiles.**
 - **Project conventions** belong to a project template.
 - **Everything outside this repository,** including personal files, accounts, installed apps and other repositories.

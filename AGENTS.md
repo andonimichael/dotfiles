@@ -5,7 +5,7 @@ it before you change anything, and ask before you depart from it.
 
 ## Safety
 
-- **Never apply to the real home directory.** Only Andoni runs `chezmoi init`, `chezmoi apply` and `chezmoi update`
+- **Never apply to the real home directory.** Only the owner runs `chezmoi init`, `chezmoi apply` and `chezmoi update`
   there.
 - **Test in a temporary home.** Run chezmoi with an empty environment and a new `HOME` to protect the real one.
   The dry run renders every template, including the scripts, and runs no script.
@@ -26,7 +26,7 @@ it before you change anything, and ask before you depart from it.
 
 - **Put only home directory files in `home/`.** Everything else about the repository stays outside it.
 - **Prefer plain files.** Use a template only when the content must differ between machines or be computed.
-- **Keep project conventions out.** This repository configures the machine and how agents work with Andoni.
+- **Keep project conventions out.** This repository configures the machine and how agents work with the owner.
 
 ## Scripts
 
