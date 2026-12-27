@@ -8,6 +8,7 @@ how it works and why. The [README](../README.md) shows how to set it up, use it 
 ## Contents
 
 - [Overview](#overview)
+- [Setting Up a Mac](#setting-up-a-mac)
 - [How an Apply Works](#how-an-apply-works)
 - [Keeping a Mac Healthy](#keeping-a-mac-healthy)
 - [Packages](#packages)
@@ -51,6 +52,42 @@ Each setting belongs to one layer, so it has one home.
   default wherever a tool supports one.
 - **Plain files first.** A file becomes a template only when its content differs between machines or is computed.
 - **Safe to run twice.** Every script can run again without harm.
+
+## Setting Up a Mac
+
+[`install.sh`](../install.sh) takes a Mac from nothing to its first apply. Everything it does could be typed by hand,
+and the [README](../README.md#set-up-by-hand) shows how. The script exists because the steps depend on each other: the
+apply needs chezmoi, a clone, an SSH key and your answers.
+
+- **It is one file that works alone.** On a new Mac it runs before anything else is there, so it uses only what macOS
+  ships until Homebrew is installed. macOS ships bash 3.2, so it avoids newer features.
+- **It keeps no record of its progress.** Each step looks at the Mac to see whether it is done. A rerun therefore
+  continues after a failure, and also works on a Mac that was set up by hand.
+- **It asks before anything that needs `sudo`, is hard to undo or replaces something,** and the default is no. `sudo -k`
+  asks for the password each time, so one yes never covers the next step. Homebrew's own installer and packages ask by
+  themselves.
+- **It leaves the work to the standard tools.** Homebrew, `gh` and chezmoi install, sign in and apply. The script only
+  puts them in order and explains them.
+- **GitHub sign-in leaves the Git config alone.** `gh` offers to change it for HTTPS, so the script picks SSH and clones
+  over HTTPS with settings for that one command.
+- **GitHub's host keys come from its API over HTTPS.** SSH then never asks you to trust a key you cannot check.
+- **Your answers go to `chezmoi init` as a config file.** Its template asks only for what is missing, so nobody answers
+  twice, and plain `chezmoi init` still asks for everything.
+- **One bad package does not block the rest.** The apply runs with `--keep-going`, so settings, services and clones
+  still happen. The script ends with a list of what is not finished, and a rerun tries only that. A file that chezmoi
+  cannot write stops the setup, because the rest builds on the files.
+
+### Backup of Old Files
+
+chezmoi itself says which files an apply would replace, so the list is always right. The script copies them to
+`~/dotfiles-backup-<date>`, which only you can read, because old files can hold tokens. The `restore.sh` in that folder
+brings them back. It moves the new files away and deletes nothing.
+
+chezmoi does not know about old files that get in the way. `~/.gitconfig` and `~/.vimrc` override the new settings, and
+zsh stops reading `~/.zshrc` and its companions. The script copies them too, but removes them only once the new files
+are in place. Your shell and Git therefore keep working when an apply fails.
+
+At the end it offers to move the backup to the Trash. That can still be undone, which deleting the folder cannot.
 
 ## How an Apply Works
 
@@ -116,6 +153,10 @@ The apply clones the repositories in a list that lives outside this repository, 
 The README shows [its format and default path](../README.md#your-repositories). The clone script never pulls or changes
 a folder that exists. It refuses an address that holds a password. When the list is missing or iCloud Drive is still
 downloading it, the script clones nothing and says so. A failed clone is tried again on the next apply.
+
+The [setup](#setting-up-a-mac) can build a first list. Repositories in `~/code` keep their folder. Of the others on
+GitHub, forks go to `reference`, because they hold other people's code and `projects` is [trusted](#trust). The rest get
+a folder you choose. It never changes a list that exists, because another Mac may use it too.
 
 ### Checks
 
@@ -312,7 +353,7 @@ them. Commits are not signed.
 ```
 
 Folders follow purpose and not the owner on GitHub. Git already picks the account from the address of the repository, so
-a change of owner moves nothing. A fork I work on belongs in `projects`.
+a change of owner moves nothing. A fork starts in `reference` and moves to `projects` when I work on it.
 
 ### Worktrees
 
@@ -391,8 +432,8 @@ security add-generic-password -a "$USER" -s <vendor>-<account_name> -w
 security find-generic-password -s <vendor>-<account_name> -w
 ```
 
-`sudo` uses Touch ID, which you turn on by hand because it changes a system file. This repository does not set up access
-to AWS.
+`sudo` uses Touch ID. The [setup](#setting-up-a-mac) turns it on when you agree, because it changes a system file. This
+repository does not set up access to AWS.
 
 ### SSH Keys
 
@@ -530,15 +571,15 @@ and for Codex and Antigravity in another. The links point to the folder and not 
 The [macOS script](../home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh) explains each setting in a comment.
 They take effect at the next login. The script restarts nothing, because restarting Finder could interrupt a copy.
 
-The firewall stays manual, because it needs `sudo`.
+The firewall needs `sudo`, so the [setup](#setting-up-a-mac) asks about it and an apply never touches it.
 
 Screenshots and screen recordings go to `~/Documents/screenshots`, which keeps personal files together.
 
 ### Services
 
 [Postgres and Redis](../home/.chezmoiscripts/run_onchange_after_60-services.sh.tmpl) start at login, unless something
-else uses their port. macOS would otherwise restart them forever. Tailscale starts with the Mac and needs `sudo` once.
-Ollama starts only when you run `svc start ollama`.
+else uses their port. macOS would otherwise restart them forever. Tailscale starts with the Mac. That needs `sudo`, so
+the [setup](#setting-up-a-mac) asks first. Ollama starts only when you run `svc start ollama`.
 
 colima starts by hand and stays small. A [template](../home/dot_colima/_templates/default.yaml) sets the size of new
 instances and never changes an existing one. It repeats some of colima's defaults, because colima treats a missing

@@ -6,45 +6,70 @@
 This repository sets up my Mac and keeps every machine in step. [chezmoi](https://www.chezmoi.io) applies the
 files in `home/` to the home directory. [How it works and why](docs/ARCHITECTURE.md) is a separate document.
 
-## Set Up a New Mac
+## Set Up a Mac
 
-1. Sign in to your Apple Account and turn on iCloud Drive. Then open the App Store and sign in, because the apply
-   installs apps from it.
-2. Install the Command Line Tools with `xcode-select --install`.
-3. Install Homebrew and the three tools that the next steps need:
+One command sets up a new Mac, or one you already use. It needs macOS 15 or later on Apple silicon.
+
+```sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/andonimichael/dotfiles/main/install.sh)"
+```
+
+In an existing clone, run `./install.sh` instead. It then uses that folder.
+
+[The script](install.sh) installs Homebrew, signs you in to GitHub, creates an SSH key and applies the files in `home/`.
+Along the way it asks for these things:
+
+- **Your details:** the name and email for your commits, and your GitHub account. GitHub fills them in and you can
+  change them.
+- **Your folders:** where this repository goes, and which [repositories](#your-repositories) to clone.
+- **Your old files:** whether to back up what the new setup replaces. It lists every change before it applies any. The
+  backup folder has a `restore.sh` that brings everything back.
+- **Your permission:** before each use of `sudo` and each step that is hard to undo. Return means no.
+
+If it stops, or ends with steps that are not finished, run it again. It skips what is done and continues. To change your
+details later, run `chezmoi init --prompt` and then `chezmoi apply`. If you move the repository, run `./install.sh` in
+its new folder.
+
+These steps stay with you:
+
+- Log out and back in once the script is done.
+- Choose a Time Machine disk in System Settings.
+- Trust `~/code/projects` in Zed and VS Code.
+
+### Set Up by Hand
+
+To read the script first, open it on GitHub or download it, then run your copy:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/andonimichael/dotfiles/main/install.sh
+less install.sh
+/bin/bash install.sh
+```
+
+To run no script, follow these steps:
+
+1. Sign in to your Apple Account, iCloud Drive and the App Store.
+2. Install [Homebrew](https://brew.sh), then run `brew install chezmoi gh` and `brew install --cask secretive`.
+3. Sign in and clone. With these options, `gh` leaves your Git config alone:
 
     ```sh
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-    brew install chezmoi gh
-    brew install --cask secretive
+    gh auth login --git-protocol ssh --skip-ssh-key --web --scopes admin:public_key
+    git clone https://github.com/andonimichael/dotfiles.git ~/dotfiles
     ```
 
-4. Sign in to GitHub and clone this repository over HTTPS. Any folder works. These steps use `~/dotfiles`. Answer no
-   when `gh` offers to set up Git, because SSH takes over later:
+4. Open [Secretive](https://github.com/maxgoedjen/secretive), install its agent and create a key named `github-` and
+   your GitHub account, such as `github-octocat`. Create the folder with `mkdir -p -m 700 ~/.ssh` and save the public
+   half in it as `github-octocat.pub`. Then add it with `gh ssh-key add ~/.ssh/github-octocat.pub`.
+5. Sign in with the key, and compare the host key that `ssh` shows with
+   [GitHub's list](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints):
 
     ```sh
-    gh auth login --git-protocol https --web --scopes admin:public_key
-    gh repo clone andonimichael/dotfiles ~/dotfiles
-    ```
-
-5. Open [Secretive](https://github.com/maxgoedjen/secretive), let it install its agent and create a key named
-   `github-` and your GitHub account, such as `github-octocat`. The key never leaves the Mac. Save its public half and
-   add it to GitHub:
-
-    ```sh
-    account=octocat
     export SSH_AUTH_SOCK=~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
-    mkdir -p -m 700 ~/.ssh
-    ssh-add -L | grep "github-$account" > ~/.ssh/"github-$account.pub"
-    gh ssh-key add ~/.ssh/"github-$account.pub" --title "github-$account-$(hostname -s)"
+    ssh -T git@github.com
     ```
 
-6. Run `ssh -T git@github.com`, accept GitHub's host key and check that it greets you. The apply downloads from GitHub
-   with this key.
-7. Connect chezmoi to the repository, preview the changes and apply them. The first command asks for your name, email
-   and GitHub account, and where [your list of repositories](#your-repositories) is. To change an answer later, run
-   `chezmoi init --prompt` and then `chezmoi apply`. Homebrew asks for your password along the way:
+6. Move `~/.gitconfig` and `~/.vimrc` away, because they override the new settings. Back up what `chezmoi diff` shows as
+   replaced, then apply:
 
     ```sh
     chezmoi init --source ~/dotfiles
@@ -52,25 +77,17 @@ files in `home/` to the home directory. [How it works and why](docs/ARCHITECTURE
     chezmoi apply
     ```
 
-8. Log out and back in, then run `mise run doctor`. It lists everything that is still missing.
+7. Log out and back in, then run `mise run doctor`. It lists what is still missing, such as the firewall and
+   Tailscale. This turns on Touch ID for `sudo`:
 
-If an apply stops, fix what it reports and run `chezmoi apply` again. It continues with the step that failed. If you
-move the repository later, run `chezmoi init --source <new folder>` and `chezmoi apply` again.
-
-### Steps That Need You
-
-`doctor` checks most of these and reminds you of the rest.
-
-- **Touch ID for `sudo`:** `sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local`
-- **Tailscale:** `sudo brew services start tailscale`, then `tailscale up`
-- **Firewall:** turn it on under Network in System Settings, with stealth mode in its options
-- **Time Machine:** choose a backup disk in System Settings
-- **Editors:** trust `~/code/projects` in Zed and VS Code
+    ```sh
+    sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
+    ```
 
 ### Your Repositories
 
-The apply clones every repository in a list that stays out of this repository. `chezmoi init` asks once where the list
-is, and its default is `Documents/dotfiles/repositories.txt` in iCloud Drive, so the list follows you to each Mac.
+The apply clones every repository in a list that stays out of this repository. The setup asks once where the list is.
+Its default is `Documents/dotfiles/repositories.txt` in iCloud Drive, so the list follows you to each Mac.
 
 Each line holds an address and a folder under `~/code`. A folder that exists is left alone.
 
@@ -78,17 +95,8 @@ Each line holds an address and a folder under `~/code`. A folder that exists is 
 https://github.com/octocat/hello-world.git projects/personal/hello-world
 ```
 
-To write the list from the repositories already on a Mac:
-
-```sh
-list=$(chezmoi execute-template '{{ .repositoryList }}')
-list=${list/#\~/$HOME}
-mkdir -p "$(dirname "$list")"
-(cd ~/code && find projects reference -path projects/worktrees -prune -o -type d -exec test -d {}/.git \; -print -prune |
-    while read -r folder; do
-        address=$(git -C "$folder" config remote.origin.url) && echo "$address $folder"
-    done) | sed -E 's|^(https?://)[^/ ]*@|\1|' > "$list"
-```
+Without a list, `./install.sh` offers to build one from your GitHub account and the repositories already in `~/code`.
+Forks go to `reference`, and you choose the folder for the rest. You can edit the list before it is saved.
 
 ## Daily Use
 
@@ -110,6 +118,7 @@ Every Monday, a notification says when Homebrew has updates. `mise run check-pac
 
 | Path                                           | Purpose                                          |
 | ---------------------------------------------- | ------------------------------------------------ |
+| `install.sh`                                   | Sets up a Mac                                    |
 | `home/`                                        | Everything chezmoi applies to the home directory |
 | `home/.chezmoi.toml.tmpl`                      | The chezmoi settings written on each machine     |
 | `.chezmoiroot`                                 | Tells chezmoi to apply only `home/`              |
@@ -123,14 +132,18 @@ Every Monday, a notification says when Homebrew has updates. `mise run check-pac
 ## Make It Yours
 
 Fork this repository, then change what belongs to me. Your name, email and GitHub account are not in it, because
-`chezmoi init` asks for them. The scripts expect a Mac with Apple silicon.
+the setup asks for them.
+
+`install.sh` clones the repository in the `repository` variable on its first lines, so change it to your fork. To try a
+fork without a change, set `DOTFILES_REPOSITORY=<your account>/dotfiles` before the command.
 
 After you clone your fork, run `gh repo set-default <your account>/dotfiles` in it. Otherwise `gh` opens pull
 requests in my repository, and `gwrm` looks for yours there.
 
 | File                                                           | What to change                                                                                            |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `README.md`                                                    | The GitHub account in the CI badge and the clone address, and this section                                |
+| `install.sh`                                                   | The `repository` variable                                                                                 |
+| `README.md`                                                    | The GitHub account in the CI badge and the addresses, and this section                                    |
 | `.github/CODEOWNERS`                                           | Your GitHub account                                                                                       |
 | `home/.chezmoidata.toml`                                       | The default path of [your list of repositories](#your-repositories)                                       |
 | `home/dot_config/homebrew/Brewfile`                            | The packages and apps you want                                                                            |
