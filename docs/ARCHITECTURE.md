@@ -950,6 +950,7 @@ The location follows the session when it moves into a worktree.
   and saves project paths in its config. Approvals saved in Codex go to its own `rules/default.rules`. The `rules/`
   directory and the old `default.rules` are owned by root today and need fixing by hand.
   - Commands run in a sandbox without network access, and Andoni reviews every approval.
+  - The sandbox blocks every `.env*` file on the Mac, for reading and writing.
   - The rules forbid `sudo` and force pushes. They ask before commits, pushes, merges, rebases, pull requests, recursive
     or forced `rm`, `curl`, `wget` and the package commands Claude asks for. There are no allow rules.
   - Codex matches the first words of a command, so a force option after the branch name asks instead.

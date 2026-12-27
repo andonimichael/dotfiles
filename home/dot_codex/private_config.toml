@@ -1,10 +1,17 @@
 approval_policy = 'on-request'
 approvals_reviewer = 'user'
-sandbox_mode = 'workspace-write'
+default_permissions = 'project'
 allow_login_shell = false
 
-[sandbox_workspace_write]
-network_access = false
+# Codex ignores these permissions if sandbox_mode is also set.
+[permissions.project]
+extends = ':workspace'
+
+[permissions.project.filesystem]
+'/**/.env*' = 'deny'
+
+[permissions.project.network]
+enabled = false
 
 [shell_environment_policy]
 inherit = 'all'
