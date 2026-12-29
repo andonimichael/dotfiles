@@ -1,0 +1,120 @@
+#!/bin/bash
+# Finds EC2 servers and connects ssh to them through Systems Manager. The ssh config runs it.
+set -euo pipefail
+
+# Apps that start outside the shell do not know Homebrew's path.
+export PATH="/opt/homebrew/bin:$PATH"
+export AWS_PAGER=''
+
+# EC2 treats * and ? as wildcards, and the AWS CLI splits its arguments at commas.
+server_name='^[A-Za-z0-9][A-Za-z0-9._-]*$'
+
+main() {
+    if (($# < 2)); then
+        fail 'Usage: ec2-ssh matches|find|connect <server> [port]'
+    fi
+
+    local command=$1 server=$2
+    # ssh asks about every short name, so one that cannot be a server ends here without a message.
+    if [[ "$command" == matches && (-z "${AWS_PROFILE:-}" || ! "$server" =~ $server_name) ]]; then
+        exit 1
+    fi
+    split_server "$server"
+    case "$command" in
+    matches) matches_server ;;
+    find)
+        sign_in
+        find_instance
+        echo "$profile $instance_id"
+        ;;
+    connect)
+        # ssh hides the errors of this script when it shares connections, so they go to the terminal directly.
+        if { : >/dev/tty; } 2>/dev/null; then
+            exec 2>/dev/tty
+        fi
+        sign_in
+        find_instance
+        exec aws ssm start-session --profile "$profile" --target "$instance_id" \
+            --document-name AWS-StartSSHSession --parameters "portNumber=${3:-22}"
+        ;;
+    *) fail 'Usage: ec2-ssh matches|find|connect <server> [port]' ;;
+    esac
+}
+
+# A full name such as web-1.store-admin.aws holds the profile. A short one uses the profile of the shell.
+split_server() {
+    local server=$1
+    name=$server
+    profile=${AWS_PROFILE:-}
+    if [[ "$server" == *.*.aws ]]; then
+        name=${server%.aws}
+        profile=${name##*.}
+        name=${name%.*}
+    fi
+
+    if [[ -z "$profile" ]]; then
+        fail "Choose a profile with awssso first, or use the full name: $server.<profile>.aws"
+    fi
+    if [[ ! "$name" =~ $server_name ]]; then
+        fail "\"$name\" cannot be used as a server name. Use the instance ID."
+    fi
+}
+
+# This never opens a browser, because the name can belong to a machine outside AWS.
+matches_server() {
+    if is_instance_id; then
+        return
+    fi
+    if ! is_signed_in; then
+        echo "Your AWS sign-in for $profile has ended, so EC2 was not searched. Run awssso $profile to sign in." >&2
+        exit 1
+    fi
+    [[ -n "$(list_instances 2>/dev/null)" ]]
+}
+
+sign_in() {
+    if is_signed_in; then
+        return
+    fi
+    # Agents and apps have no terminal here, and a browser that opens by itself would only surprise you.
+    if [[ ! -t 2 ]]; then
+        fail "Your AWS sign-in for $profile has ended. Run awssso $profile in a terminal."
+    fi
+    # ssh reads the output of this script as the connection.
+    aws sso login --profile "$profile" </dev/null >&2
+}
+
+is_signed_in() {
+    aws configure export-credentials --profile "$profile" &>/dev/null
+}
+
+is_instance_id() {
+    [[ "$name" =~ ^i-[0-9a-f]+$ ]]
+}
+
+find_instance() {
+    if is_instance_id; then
+        instance_id=$name
+        return
+    fi
+
+    instance_id=$(list_instances)
+    if [[ -z "$instance_id" ]]; then
+        fail "No running server is named $name in the region of $profile. Names are case sensitive."
+    elif [[ "$instance_id" == *$'\n'* ]]; then
+        fail "Several running servers are named $name. Use one of these IDs: $(xargs <<<"$instance_id")"
+    fi
+}
+
+list_instances() {
+    aws ec2 describe-instances --profile "$profile" --output json \
+        --filters "Name=tag:Name,Values=$name" Name=instance-state-name,Values=running |
+        jq -r '.Reservations[].Instances[].InstanceId'
+}
+
+fail() {
+    echo "$1" >&2
+    exit 1
+}
+
+main "$@"

@@ -9,6 +9,24 @@ Host github-{{ .githubAccount }} github.com
     IdentityFile ~/.ssh/github-{{ .githubAccount }}.pub
 
 {{ end -}}
+# EC2 servers by full name, such as web-1.store-admin.aws.
+Host *.*.aws
+    Tag ec2
+    UserKnownHostsFile ~/.ssh/known_hosts.d/%n
+    ControlPath ~/.ssh/control-%C
+
+# EC2 servers by name or ID alone, with the profile from awssso. Two accounts can use the same name, so these connections
+# are never shared.
+Match host !*.*,!github-*,* exec "~/.local/bin/ec2-ssh matches '%n'"
+    Tag ec2
+    UserKnownHostsFile ~/.ssh/known_hosts.d/%n.${AWS_PROFILE}.aws
+    ControlPath none
+
+Match tagged ec2
+    User ec2-user
+    IdentityFile ~/.ssh/aws-ec2.pub
+    ProxyCommand ~/.local/bin/ec2-ssh connect '%n' %p
+
 Host *
     IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
     IdentitiesOnly yes

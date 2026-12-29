@@ -472,6 +472,20 @@ I left out Granted, which by default puts keys in the shell environment.
 
 There is no default profile, so a command without one fails instead of reaching the wrong account.
 
+### SSH to EC2
+
+[`ec2-ssh`](../home/dot_local/bin/executable_ec2-ssh) finds a server by name or ID and connects through Systems Manager.
+A server therefore needs no public address and no open port. Because this lives in the
+[SSH config](../home/private_dot_ssh/config.tmpl), `scp`, `rsync` and editors can use it too.
+
+- **A full name holds its profile,** as in `web-1.store-admin.aws`. It works in every app.
+- **A short name uses the profile of the shell.** While one is set, SSH looks for each name without a dot in EC2 first and
+  connects normally when it finds nothing. A server with the same name as another machine wins.
+- **Without a terminal, SSH hides why a full name failed.** Add `-o ControlPath=none` to see the reason.
+- **A name must fit one running server.** Otherwise `ec2-ssh` lists the IDs and stops.
+- **Only full names share a connection.** Two accounts can have servers with the same name, so a short name opens a
+  new connection each time. Host keys are saved per profile for the same reason.
+
 ## Editors and Terminal
 
 [Zed](../home/dot_config/zed/settings.json) is the main editor.

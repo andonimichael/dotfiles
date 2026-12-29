@@ -114,10 +114,15 @@ The other can be `Admin`.
 2. Run `mise run aws-profiles`. It signs you in and writes a profile for every account and role you can use. Run it again
    when your access changes.
 
-| Task                         | Command             |
-| ---------------------------- | ------------------- |
-| Choose a profile and sign in | `awssso [profile]`  |
-| Leave the profile            | `unset AWS_PROFILE` |
+A server needs the SSM agent, an instance role that allows it, such as one with `AmazonSSMManagedInstanceCore`, and
+outbound access to AWS. It needs no public address and no open port.
+
+| Task                                 | Command                                  |
+| ------------------------------------ | ---------------------------------------- |
+| Choose a profile and sign in         | `awssso [profile]`                       |
+| Leave the profile                    | `unset AWS_PROFILE`                      |
+| Connect with the chosen profile      | `ssh web-1` or `ssh i-0123456789abcdef0` |
+| Connect with any profile, in any app | `ssh web-1.octocat-admin.aws`            |
 
 ## Daily Use
 
