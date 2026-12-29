@@ -17,6 +17,7 @@ how it works and why. The [README](../README.md) shows how to set it up, use it 
 - [Git](#git)
 - [Code Folders and Worktrees](#code-folders-and-worktrees)
 - [Secrets and Accounts](#secrets-and-accounts)
+- [AWS](#aws)
 - [Editors and Terminal](#editors-and-terminal)
 - [Agents](#agents)
 - [macOS, Services and Backups](#macos-services-and-backups)
@@ -422,6 +423,7 @@ protects keys in hardware.
 | --------------------- | -------------------------------------------------------------------------------- |
 | SSH keys              | The Secure Enclave, through [Secretive](https://github.com/maxgoedjen/secretive) |
 | GitHub token          | The Keychain, stored by `gh`                                                     |
+| AWS sign-in           | `~/.aws`, unencrypted and [short-lived](#sign-in)                                |
 | Other personal tokens | The Keychain, added and read with `security`                                     |
 | Project secrets       | Doppler, read with [`dp`](#aliases-and-functions)                                |
 
@@ -433,8 +435,7 @@ security add-generic-password -a "$USER" -s <vendor>-<account_name> -w
 security find-generic-password -s <vendor>-<account_name> -w
 ```
 
-`sudo` uses Touch ID. The [setup](#setting-up-a-mac) turns it on when you agree, because it changes a system file. This
-repository does not set up access to AWS.
+`sudo` uses Touch ID. The [setup](#setting-up-a-mac) turns it on when you agree, because it changes a system file.
 
 ### SSH Keys
 
@@ -451,6 +452,23 @@ Every account is named after its vendor and account, such as `github-octocat`. S
 use that name. A [Git rule](../home/dot_config/git/identity.tmpl) picks the key from the owner of a repository, so
 repositories keep their normal addresses. A second account needs its own key, SSH host and Git rule. All repositories
 use one name and email.
+
+## AWS
+
+### Sign-In
+
+The AWS CLI signs in through IAM Identity Center in the browser, so no long-lived key is stored. All profiles of an
+organization share one sign-in, and the CLI renews it until the session ends. Each organization sets that length. I use
+12 hours, because the CLI keeps the sign-in unencrypted on disk.
+
+[`aws-profiles`](../home/dot_config/mise/tasks/executable_aws-profiles) writes the profiles, because AWS offers no command
+that does it for every account. They are named `<organization>-<account>-<role>`, and an account named after its
+organization is left out, as in `store-admin`. The list of organizations stays outside this repository. The task
+leaves profiles with other names alone, and only names the ones you lost access to.
+
+I left out Granted, which by default puts keys in the shell environment.
+
+There is no default profile, so a command without one fails instead of reaching the wrong account.
 
 ## Editors and Terminal
 

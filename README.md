@@ -98,6 +98,22 @@ https://github.com/octocat/hello-world.git projects/personal/hello-world
 Without a list, `./install.sh` offers to build one from your GitHub account and the repositories already in `~/code`.
 Forks go to `reference`, and you choose the folder for the rest. You can edit the list before it is saved.
 
+### Your AWS Accounts
+
+Sign-in goes through IAM Identity Center, which has to be on in each of your organizations. Give yourself two permission
+sets there. Name one `ViewOnly`, with the AWS policy `ViewOnlyAccess`.
+The other can be `Admin`.
+
+1. Create `aws-organizations.txt` in the folder of your repository list. Each line holds a short name, the start URL,
+   the region of IAM Identity Center and your default region:
+
+    ```
+    octocat https://octocat.awsapps.com/start us-east-1 us-west-2
+    ```
+
+2. Run `mise run aws-profiles`. It signs you in and writes a profile for every account and role you can use. Run it again
+   when your access changes.
+
 ## Daily Use
 
 | Task                                        | Command                                          |

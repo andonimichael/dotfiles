@@ -1,0 +1,189 @@
+#!/bin/bash
+#MISE description="Write an AWS profile for every account and role you can use"
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:$PATH"
+export AWS_PAGER=''
+# A profile from the shell would limit or break the calls below.
+unset AWS_PROFILE
+
+main() {
+    cd ~
+    input_file=$(mktemp)
+    trap 'rm "$input_file"' EXIT
+
+    local list profiles
+    list=$(find_organization_list)
+    check_organization_list "$list"
+
+    # No profile is written until every organization has answered.
+    profiles=$(list_all_profiles "$list")
+    if [[ -z "$profiles" ]]; then
+        fail 'You have no access to any account yet. Assign yourself a role in IAM Identity Center first.'
+    fi
+
+    check_profile_names "$profiles"
+    write_profiles "$profiles"
+    report_old_profiles "$profiles" "$(list_organizations "$list" | awk '{ print $1 }')"
+}
+
+# The list sits beside the list of repositories, outside the dotfiles, because it names your organizations.
+find_organization_list() {
+    local repository_list list
+    repository_list=$(chezmoi execute-template '{{ .repositoryList }}' </dev/null) || return
+    list="$(dirname "${repository_list/#\~/$HOME}")/aws-organizations.txt"
+    if [[ ! -e "$list" ]]; then
+        fail "Create $list first. Each line holds a name, the start URL, the region of IAM Identity Center and your default region."
+    fi
+    echo "$list"
+}
+
+check_organization_list() {
+    local list=$1 organization start_url sso_region region extra
+    if [[ -z "$(list_organizations "$list")" ]]; then
+        fail "$list has no organizations yet."
+    fi
+    while read -r organization start_url sso_region region extra; do
+        if [[ ! "$organization" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ || ! "$start_url" =~ ^https://[^[:space:]]+$ ||
+            ! "$sso_region" =~ ^[a-z]+(-[a-z0-9]+)+$ || ! "$region" =~ ^[a-z]+(-[a-z0-9]+)+$ || -n "$extra" ]]; then
+            fail "The line for \"$organization\" in $list needs a lowercase name, an https:// start URL and two regions."
+        fi
+    done < <(list_organizations "$list")
+}
+
+list_organizations() {
+    awk 'NF && $1 !~ /^#/' "$1"
+}
+
+# Bash ignores set -e inside $(...), so the functions that run there return their errors themselves.
+list_all_profiles() {
+    local organization start_url sso_region region
+    while read -r organization start_url sso_region region; do
+        sign_in "$organization" "$start_url" "$sso_region" >&2 || return
+        list_profiles "$organization" "$sso_region" "$region" || return
+    done < <(list_organizations "$1")
+}
+
+sign_in() {
+    local organization=$1 start_url=$2 sso_region=$3
+    aws configure set sso_start_url "$start_url" --sso-session "$organization" || return
+    aws configure set sso_region "$sso_region" --sso-session "$organization" || return
+    # This scope lets the AWS CLI renew the sign-in without the browser.
+    aws configure set sso_registration_scopes sso:account:access --sso-session "$organization" || return
+
+    if [[ -z "$(read_access_token "$organization")" ]]; then
+        echo "Sign in to $organization in your browser."
+        aws sso login --sso-session "$organization" </dev/null
+    fi
+}
+
+# The AWS CLI names the file after a hash of the session.
+read_access_token() {
+    local token_file
+    token_file="$HOME/.aws/sso/cache/$(printf '%s' "$1" | shasum | cut -d ' ' -f 1).json"
+    if [[ -e "$token_file" ]]; then
+        jq -r 'select((.expiresAt | fromdateiso8601) > now + 60) | .accessToken' "$token_file"
+    fi
+}
+
+# Prints a name, account, role and region for each profile.
+list_profiles() {
+    local organization=$1 sso_region=$2 region=$3 token accounts account account_name roles role
+    token=$(read_access_token "$organization") || return
+    accounts=$(call_sso list-accounts "$sso_region" "$(jq -R '{accessToken: .}' <<<"$token")" |
+        jq -r '.accountList[] | "\(.accountId) \(.accountName)"') || return
+
+    while read -r account account_name; do
+        if [[ -z "$account" ]]; then
+            continue
+        fi
+        roles=$(call_sso list-account-roles "$sso_region" \
+            "$(jq -R --arg account "$account" '{accessToken: ., accountId: $account}' <<<"$token")" |
+            jq -r '.roleList[].roleName') || return
+        while read -r role; do
+            if [[ -n "$role" ]]; then
+                echo "$(name_profile "$organization" "$account_name" "$role") $organization $account $role $region"
+            fi
+        done <<<"$roles"
+    done <<<"$accounts"
+}
+
+# The input goes through a private file, because other programs can see the arguments of a command.
+call_sso() {
+    local operation=$1 sso_region=$2 input=$3
+    echo "$input" >"$input_file" || return
+    aws sso "$operation" --region "$sso_region" --no-sign-request --output json --cli-input-json "file://$input_file"
+}
+
+# An account named after its organization does not repeat the name, so store/store/Admin becomes store-admin.
+name_profile() {
+    local organization=$1 account role
+    account=$(to_name "$2")
+    role=$(to_name "$3")
+    if [[ "$account" == "$organization" ]]; then
+        echo "$organization-$role"
+    else
+        echo "$organization-${account#"$organization"-}-$role"
+    fi
+}
+
+to_name() {
+    tr '[:upper:]' '[:lower:]' <<<"$1" | sed -E 's/[^a-z0-9]+/-/g; s/^-|-$//g'
+}
+
+check_profile_names() {
+    local profiles=$1 duplicates profile existing_profiles
+    duplicates=$(cut -d ' ' -f 1 <<<"$profiles" | sort | uniq -d)
+    if [[ -n "$duplicates" ]]; then
+        fail "Several accounts or roles would get the same profile name. Rename one of them in AWS: $(xargs <<<"$duplicates")"
+    fi
+
+    existing_profiles=$(aws configure list-profiles)
+    while read -r profile _; do
+        if grep -qxF -- "$profile" <<<"$existing_profiles" && [[ -z "$(aws configure get sso_session --profile "$profile")" ]]; then
+            fail "Your AWS config already has a profile named $profile that you wrote yourself. Rename it first."
+        fi
+    done <<<"$profiles"
+}
+
+write_profiles() {
+    local profile organization account role region
+    while read -r profile organization account role region; do
+        aws configure set sso_session "$organization" --profile "$profile"
+        aws configure set sso_account_id "$account" --profile "$profile"
+        aws configure set sso_role_name "$role" --profile "$profile"
+        # A region you changed by hand stays.
+        if [[ -z "$(aws configure get region --profile "$profile")" ]]; then
+            aws configure set region "$region" --profile "$profile"
+        fi
+        echo "$profile"
+    done <<<"$1"
+}
+
+report_old_profiles() {
+    local profiles=$1 organizations=$2 profile session account role old_profiles=''
+    while read -r profile; do
+        session=$(aws configure get sso_session --profile "$profile") || continue
+        # Other sign-ins were not asked, so nothing is known about their access.
+        if ! grep -qxF -- "$session" <<<"$organizations"; then
+            continue
+        fi
+        account=$(aws configure get sso_account_id --profile "$profile") || true
+        role=$(aws configure get sso_role_name --profile "$profile") || true
+        # Your own profiles can use another name for the same access.
+        if ! grep -qF -- " $session $account $role " <<<"$profiles"; then
+            old_profiles+="$profile "
+        fi
+    done < <(aws configure list-profiles)
+
+    if [[ -n "$old_profiles" ]]; then
+        echo "You no longer have access through these profiles, so remove them from ~/.aws/config: $old_profiles"
+    fi
+}
+
+fail() {
+    echo "$1" >&2
+    exit 1
+}
+
+main
