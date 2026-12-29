@@ -1,0 +1,182 @@
+#!/bin/bash
+# Adds the SSH key of this Mac to an EC2 server through Systems Manager, and saves the server's host keys.
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+export AWS_PAGER=''
+
+public_key_file="$HOME/.ssh/aws-ec2.pub"
+
+main() {
+    local action=add usage='Usage: ec2-add-key <server> [user], or ec2-add-key --remove <server> [user] [<username>@<device>]'
+    if [[ "${1:-}" == --remove ]]; then
+        action=remove
+        shift
+    fi
+    if (($# < 1 || $# > 3)) || [[ "$1" == -* || ($# == 3 && "$action" == add) ]]; then
+        fail "$usage"
+    fi
+
+    local server=$1 user=${2:-ec2-user} label=${3:-} script found profile instance_id host_keys
+    # Root is left out, because servers normally refuse to let it sign in.
+    if [[ ! "$user" =~ ^[a-z_][a-z0-9_-]{0,31}$ || "$user" == root ]]; then
+        fail "\"$user\" cannot be used. Choose a lowercase name other than root."
+    fi
+
+    # The label removes the key of another Mac, such as a lost one, so it needs no key here.
+    if [[ -z "$label" ]]; then
+        save_public_key
+    elif [[ ! "$label" =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9._-]+$ ]]; then
+        fail "\"$label\" is not a label such as $(print_label)."
+    fi
+    script=$(print_server_script "$action" "$user" "$label")
+    found=$(ec2-ssh find "$server")
+    read -r profile instance_id <<<"$found"
+
+    host_keys=$(run_on_server "$profile" "$instance_id" "$script")
+    if [[ "$action" == remove ]]; then
+        echo "The key of ${label:-this Mac} no longer opens $user on $server. The user and its files are still there."
+        return
+    fi
+
+    save_host_keys "$host_keys" "$instance_id.$profile.aws"
+    if [[ "$server" == *.*.aws ]]; then
+        save_host_keys "$host_keys" "$server"
+    else
+        save_host_keys "$host_keys" "$server.$profile.aws"
+        # ssh does not search for a short name with a dot, because it looks like an internet address.
+        if [[ "$server" == *.* ]]; then
+            server="$server.$profile.aws"
+        fi
+    fi
+    echo "The key is in place. Connect with: ssh $([[ "$user" == ec2-user ]] || echo "$user@")$server"
+}
+
+save_public_key() {
+    if [[ -s "$public_key_file" ]]; then
+        return
+    fi
+
+    local agent="$HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh" public_key
+    # The agent can hang after an update of Secretive, and macOS has no timeout command.
+    public_key=$(SSH_AUTH_SOCK=$agent perl -e 'alarm 10; exec @ARGV' ssh-add -L 2>/dev/null |
+        awk '$3 == "aws-ec2" || index($3, "aws-ec2@") == 1 { print; exit }') || true
+    if [[ -z "$public_key" ]]; then
+        fail 'Open Secretive and create a key named aws-ec2 that requires authentication. Then run this again.'
+    fi
+    (umask 077 && mkdir -p ~/.ssh)
+    echo "$public_key" >"$public_key_file"
+}
+
+# Tells the keys of your Macs apart on the server.
+print_label() {
+    echo "$(id -un)@$(scutil --get LocalHostName)"
+}
+
+print_server_script() {
+    local action=$1 user=$2 label=$3 type key=''
+    if [[ -z "$label" ]]; then
+        read -r type key _ <"$public_key_file"
+        key="$type $key"
+        if [[ ! "$key" =~ ^[a-z0-9@.-]+\ [A-Za-z0-9+/=]+$ ]]; then
+            fail "$public_key_file does not hold a public key."
+        fi
+        label=$(print_label)
+    fi
+
+    printf "action='%s'\nuser='%s'\nkey='%s'\nlabel='%s'\n" "$action" "$user" "$key" "$label"
+    cat <<'SCRIPT'
+set -eu
+
+fail() {
+    echo "$1" >&2
+    exit 1
+}
+
+create_user() {
+    rule="/etc/sudoers.d/90-ec2-add-key-$user"
+    draft=$(mktemp)
+    echo "$user ALL=(ALL) NOPASSWD:ALL" >"$draft"
+    # A broken rule would lock everyone out of sudo.
+    visudo -cqf "$draft"
+    install -o root -g root -m 440 "$draft" "$rule"
+    rm "$draft"
+    # The password * matches nothing, and unlike a locked account it still accepts keys.
+    if ! useradd --create-home --shell /bin/bash --password '*' "$user"; then
+        # The rule would give sudo to anyone who gets this name later.
+        rm "$rule"
+        fail "The user $user could not be created."
+    fi
+}
+
+if ! id "$user" >/dev/null 2>&1; then
+    if [ "$action" = remove ]; then
+        fail "This server has no user named $user."
+    elif [ "$user" = ec2-user ]; then
+        fail 'This server has no ec2-user. Name the user of its image, such as ubuntu or admin, or a user to create.'
+    fi
+    create_user
+fi
+
+# This runs as the user, so files get the right owner and a link in the home folder cannot reach system files.
+home=$(getent passwd "$user" | cut -d : -f 6)
+runuser -u "$user" -- sh -c '
+    set -eu
+    umask 077
+    action=$1 key=$2 label=$3 folder=$4/.ssh
+    mkdir -p "$folder"
+    chmod 700 "$folder"
+    touch "$folder/authorized_keys"
+    awk -v key="$key" -v label="$label" "key ? !index(\$0, key) : \$NF != label" "$folder/authorized_keys" >"$folder/authorized_keys.new"
+    if [ "$action" = add ]; then
+        echo "$key $label" >>"$folder/authorized_keys.new"
+    elif [ "$(awk "END { print NR }" "$folder/authorized_keys")" = "$(awk "END { print NR }" "$folder/authorized_keys.new")" ]; then
+        rm "$folder/authorized_keys.new"
+        echo "There is no such key. The keys here are labeled:" >&2
+        awk "{ print \$NF }" "$folder/authorized_keys" >&2
+        exit 1
+    fi
+    mv "$folder/authorized_keys.new" "$folder/authorized_keys"
+' sh "$action" "$key" "$label" "$home"
+
+if command -v restorecon >/dev/null; then
+    restorecon -R "$home/.ssh"
+fi
+cat /etc/ssh/ssh_host_*_key.pub
+SCRIPT
+}
+
+run_on_server() {
+    local profile=$1 instance_id=$2 script=$3 input command_id result
+    input=$(jq -n --arg instance "$instance_id" --arg script "$script" \
+        '{DocumentName: "AWS-RunShellScript", InstanceIds: [$instance], Parameters: {commands: [$script]}}')
+    if ! command_id=$(aws ssm send-command --profile "$profile" --cli-input-json "$input" --query Command.CommandId --output text); then
+        fail "$instance_id did not take the command. Check that it runs the SSM agent and that $profile may use Run Command."
+    fi
+
+    # This also fails when the command fails, and the result below says why.
+    aws ssm wait command-executed --profile "$profile" --command-id "$command_id" --instance-id "$instance_id" 2>/dev/null || true
+    result=$(aws ssm get-command-invocation --profile "$profile" --command-id "$command_id" --instance-id "$instance_id" --output json)
+    if [[ "$(jq -r .Status <<<"$result")" != Success ]]; then
+        jq -r '.StandardErrorContent' <<<"$result" >&2
+        fail "The command on $instance_id ended with the status $(jq -r .Status <<<"$result")."
+    fi
+    jq -r '.StandardOutputContent' <<<"$result"
+}
+
+# Each server has its own file, so a new server with an old name replaces the keys of the old one.
+save_host_keys() {
+    local host_keys=$1 server=$2 folder="$HOME/.ssh/known_hosts.d"
+    (umask 077 && mkdir -p "$folder")
+    awk '$1 ~ /^(ssh|ecdsa)-/ && $2 ~ /^[A-Za-z0-9+\/=]+$/ { print "*", $1, $2 }' <<<"$host_keys" >"$folder/$server"
+    if [[ ! -s "$folder/$server" ]]; then
+        fail "$server did not send its host keys."
+    fi
+}
+
+fail() {
+    echo "$1" >&2
+    exit 1
+}
+
+main "$@"

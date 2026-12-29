@@ -486,6 +486,19 @@ A server therefore needs no public address and no open port. Because this lives 
 - **Only full names share a connection.** Two accounts can have servers with the same name, so a short name opens a
   new connection each time. Host keys are saved per profile for the same reason.
 
+### Keys on Servers
+
+[`ec2-add-key`](../home/dot_local/bin/executable_ec2-add-key) adds the key of this Mac through Systems Manager, creates
+the user when needed and saves the server's host keys. SSH then never asks you to trust a server it does not know. A new
+server with an old name needs the command again.
+
+- **It needs Run Command, which acts as root on the server.** A new user therefore gets `sudo` without a password. A
+  user that exists keeps the rights it has.
+- **One key per Mac opens every server.** The key alone is not enough, because the connection also needs an AWS sign-in.
+  On the server it is labeled `<username>@<device>`.
+- **EC2 Instance Connect is not used.** It would avoid permanent keys, but AWS lists only RSA and Ed25519 keys for it,
+  and the Secure Enclave makes neither.
+
 ## Editors and Terminal
 
 [Zed](../home/dot_config/zed/settings.json) is the main editor.
