@@ -6,6 +6,12 @@ zstyle ':completion:*' use-cache yes
 zstyle ':completion:*' cache-path "$completion_cache/completions"
 unset completion_cache
 
+_complete_aws_profiles() {
+    local -a profiles=(${(f)"$(aws configure list-profiles 2>/dev/null)"})
+    compadd -a profiles
+}
+compdef _complete_aws_profiles awssso
+
 # Without this, zsh picks vi key bindings because EDITOR is vim.
 bindkey -e
 bindkey '^[[H' beginning-of-line

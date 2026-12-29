@@ -101,7 +101,7 @@ Forks go to `reference`, and you choose the folder for the rest. You can edit th
 ### Your AWS Accounts
 
 Sign-in goes through IAM Identity Center, which has to be on in each of your organizations. Give yourself two permission
-sets there. Name one `ViewOnly`, with the AWS policy `ViewOnlyAccess`.
+sets there. Name one `ViewOnly`, with the AWS policy `ViewOnlyAccess`, because the prompt looks for that name.
 The other can be `Admin`.
 
 1. Create `aws-organizations.txt` in the folder of your repository list. Each line holds a short name, the start URL,
@@ -113,6 +113,11 @@ The other can be `Admin`.
 
 2. Run `mise run aws-profiles`. It signs you in and writes a profile for every account and role you can use. Run it again
    when your access changes.
+
+| Task                         | Command             |
+| ---------------------------- | ------------------- |
+| Choose a profile and sign in | `awssso [profile]`  |
+| Leave the profile            | `unset AWS_PROFILE` |
 
 ## Daily Use
 

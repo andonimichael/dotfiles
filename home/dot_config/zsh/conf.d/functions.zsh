@@ -7,6 +7,29 @@ dp() {
     doppler run --config "$1" -- "${@:2}"
 }
 
+awssso() {
+    if (($# > 1)); then
+        print -u2 'Usage: awssso [profile]'
+        return 1
+    fi
+
+    local profile=$1 profiles
+    if [[ -z "$profile" ]]; then
+        profiles=$(aws configure list-profiles) || return
+        if [[ -z "$profiles" ]]; then
+            print -u2 'There are no AWS profiles yet. Run mise run aws-profiles to write them.'
+            return 1
+        fi
+        profile=$(fzf <<<"$profiles") || return
+    fi
+
+    # The AWS CLI renews credentials by itself until the sign-in ends.
+    if ! aws configure export-credentials --profile "$profile" &>/dev/null; then
+        aws sso login --profile "$profile" || return
+    fi
+    export AWS_PROFILE=$profile
+}
+
 svc() {
     if (($# != 2)); then
         print -u2 'Usage: svc start|persist|stop|status <service>'

@@ -288,6 +288,7 @@ commands](#worktree-commands).
 
 - **`dp <config> <command>`** runs one command with secrets from Doppler, a secrets manager. Run `doppler setup` once in
   each project first.
+- **`awssso [profile]`** chooses the [AWS](#aws) profile of the shell and signs in when needed.
 - **`svc start|persist|stop|status <service>`** wraps `brew services`, where starting a service also makes it start at
   every login. Here only `persist` does that.
 
@@ -303,6 +304,7 @@ tool.
 [<username>:my-app] (main) 14s ✗ 1                 took 14 seconds and failed with exit code 1
 [<username>:payments] (my-app:<username>/payments) in a worktree of my-app
 [<username>@mini:my-app] (main) &1                 over SSH, with one background job
+[<username>:my-app] (main) aws:store-admin         with an AWS profile, in red unless it is view-only
 ```
 
 The input starts on its own line, so long paths and branches leave room for the command. The time shows only after three

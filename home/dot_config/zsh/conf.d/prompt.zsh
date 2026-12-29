@@ -16,7 +16,7 @@ done
 unset git_prompt
 
 # The changing parts go through psvar, which zsh prints as plain text, so a branch name can never run a command.
-PROMPT="[%n${SSH_CONNECTION:+@%m}:%1~]%(1V. (%1v).)%(2V. %2v.)%(3V. %F{red}✗ %3v%f.)%(1j. &%j.)"$'\n$ '
+PROMPT="[%n${SSH_CONNECTION:+@%m}:%1~]%(1V. (%1v).)%(4V. %F{red}aws:%4v%f.)%(5V. aws:%5v.)%(2V. %2v.)%(3V. %F{red}✗ %3v%f.)%(1j. &%j.)"$'\n$ '
 
 _start_command_timer() {
     command_start_time=$EPOCHREALTIME
@@ -25,6 +25,13 @@ _start_command_timer() {
 _update_prompt() {
     local exit_code=$?
     psvar=("$(_describe_git_state)")
+
+    # Red means that a command can change something.
+    if [[ "$AWS_PROFILE" == *-viewonly ]]; then
+        psvar[5]=$AWS_PROFILE
+    elif [[ -n "$AWS_PROFILE" ]]; then
+        psvar[4]=$AWS_PROFILE
+    fi
 
     if [[ -z "$command_start_time" ]]; then
         return
