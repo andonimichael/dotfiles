@@ -599,7 +599,7 @@ and tokens. In a worktree, it names the repository and branch like the [prompt](
 ### Codex
 
 The [config](../home/dot_codex/private_config.toml) runs commands in a sandbox without network access, hides every
-`.env` file and passes on only a short list of environment variables. The
+`.env` file and `~/.aws`, and passes on only a short list of environment variables. The
 [rules](../home/dot_codex/rules/private_dotfiles.rules) cover the same commands as Claude's first two lists, and also
 ask before commits and downloads.
 

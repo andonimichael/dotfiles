@@ -9,6 +9,8 @@ extends = ':workspace'
 
 [permissions.project.filesystem]
 '/**/.env*' = 'deny'
+# The AWS CLI keeps its sign-in here unencrypted.
+'~/.aws' = 'deny'
 
 [permissions.project.network]
 enabled = false
