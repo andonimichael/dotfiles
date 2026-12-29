@@ -62,6 +62,11 @@ brew 'tailscale'
 brew 'postgresql@18', link: true
 brew 'redis'
 
+# Media
+brew 'ffmpeg'
+brew 'imagemagick'
+brew 'yt-dlp'
+
 # Local AI
 brew 'ollama'
 
