@@ -28,6 +28,7 @@ These rules apply in every repository. A repository's own instructions add to th
 - **Never run deploy or publish commands.** Provide the exact commands and let me run them.
 - **Ask before anything irreversible.** This includes deleting data, rewriting history and changing shared systems.
 - **Ask before any action against a vendor.** This includes real accounts, live APIs and anything that costs money.
+- **Use a view-only AWS profile.** Name it in each command with `--profile <name>-viewonly`. Ask before you use another.
 - **Ask before installing or upgrading tools on this machine.** Project dependencies follow the repository's rules.
 - **Ask before writing outside the repository.**
 - **Never weaken supply chain protections.** New releases wait five days. Versions are pinned and lockfiles are committed.

@@ -101,7 +101,7 @@ Forks go to `reference`, and you choose the folder for the rest. You can edit th
 ### Your AWS Accounts
 
 Sign-in goes through IAM Identity Center, which has to be on in each of your organizations. Give yourself two permission
-sets there. Name one `ViewOnly`, with the AWS policy `ViewOnlyAccess`, because the prompt looks for that name.
+sets there. Name one `ViewOnly`, with the AWS policy `ViewOnlyAccess`, because agents and the prompt look for that name.
 The other can be `Admin`.
 
 1. Create `aws-organizations.txt` in the folder of your repository list. Each line holds a short name, the start URL,

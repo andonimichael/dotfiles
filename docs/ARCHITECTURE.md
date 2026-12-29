@@ -470,7 +470,8 @@ leaves profiles with other names alone, and only names the ones you lost access 
 
 I left out Granted, which by default puts keys in the shell environment.
 
-There is no default profile, so a command without one fails instead of reaching the wrong account.
+There is no default profile, so a command without one fails instead of reaching the wrong account. Agents use a role
+named `ViewOnly`. AWS's broader `ReadOnlyAccess` policy also allows reading parameters, which often hold secrets.
 
 ### SSH to EC2
 
