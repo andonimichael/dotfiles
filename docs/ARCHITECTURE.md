@@ -580,7 +580,8 @@ Three lists limit it.
 - **`deny` always blocks,** even when you ask for the command. It covers `sudo`, force pushes and `.env` files. Run
   those commands yourself. A script can still open a `.env` file, so this is a guard and not a wall.
 - **`ask` stops for approval every time.** It covers pushes, merges, rebases, pull requests, `rm` with recursive or
-  force options, and new packages. Installing from a lock file does not ask, because it adds nothing new.
+  force options, new packages, AWS and SSH commands, and reading `~/.aws`. Installing from a lock file does not ask,
+  because it adds nothing new.
 - **`soft_deny` blocks until you ask for the action.** It adds staging, commits, real vendor accounts and new
   tools on the machine to Claude's own list.
 
