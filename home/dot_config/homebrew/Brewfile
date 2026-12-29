@@ -53,6 +53,7 @@ brew 'flyctl'
 brew 'k6'
 brew 'mobile-dev-inc/tap/maestro', trusted: true
 brew 'pscale'
+cask 'session-manager-plugin'
 brew 'stripe/stripe-cli/stripe', trusted: true
 brew 'supabase'
 brew 'tailscale'
