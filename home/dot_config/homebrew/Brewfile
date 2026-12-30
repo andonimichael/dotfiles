@@ -34,7 +34,6 @@ brew 'shfmt'
 brew 'tlrc'
 brew 'xh'
 brew 'zsh-autosuggestions'
-brew 'zsh-syntax-highlighting'
 
 # Containers
 brew 'colima'

@@ -10,13 +10,10 @@ if (($+commands[fzf])); then
     source <(fzf --zsh)
 fi
 
-# zsh-syntax-highlighting only works when it loads after everything else that changes the command line.
-for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
-    for folder in /opt/homebrew/share "$HOME/.local/share"; do
-        if [[ -r "$folder/$plugin/$plugin.zsh" ]]; then
-            source "$folder/$plugin/$plugin.zsh"
-            break
-        fi
-    done
+for folder in /opt/homebrew/share "$HOME/.local/share"; do
+    if [[ -r "$folder/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+        source "$folder/zsh-autosuggestions/zsh-autosuggestions.zsh"
+        break
+    fi
 done
-unset plugin folder
+unset folder

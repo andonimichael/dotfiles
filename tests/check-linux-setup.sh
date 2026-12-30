@@ -36,8 +36,8 @@ has_every_tool() {
 has_working_shell() {
     local output
     # shellcheck disable=SC2016
-    output=$(run_in_login_shell 'print $+functions[__git_ps1] $+functions[_zsh_autosuggest_start] $+functions[_zsh_highlight] $+functions[gwa]')
-    [[ "$output" == '1 1 1 1' ]] || { echo "$output" && return 1; }
+    output=$(run_in_login_shell 'print $+functions[__git_ps1] $+functions[_zsh_autosuggest_start] $+functions[gwa]')
+    [[ "$output" == '1 1 1' ]] || { echo "$output" && return 1; }
 }
 
 skips_mac_files() {
@@ -84,7 +84,7 @@ if command -v apt-get >/dev/null; then
     check 'apt waits for other installs' test -s /etc/apt/apt.conf.d/90-dotfiles-lock-timeout
 fi
 check 'Every tool runs' has_every_tool
-check 'The shell loads its functions and plugins' has_working_shell
+check 'The shell loads its functions and plugin' has_working_shell
 check 'Mac files stay away' skips_mac_files
 check 'The old file is in the backup' has_backup
 check 'SSH uses the forwarded agent and trusts GitHub' uses_forwarded_agent

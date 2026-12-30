@@ -103,8 +103,7 @@ apps, services or backups. The two operating systems supported are Ubuntu 26.04 
 - **[`linux.toml`](../home/dot_config/mise/conf.d/linux.toml) is the package list.** mise installs the system packages
   in it with apt or dnf, and the tools for your user. The Brewfile and this list are separate, so a new command-line
   tool goes in both.
-- **The zsh plugins are [pinned downloads](../home/.chezmoiexternal.toml.tmpl),** because Amazon Linux does not offer
-  them.
+- **The zsh plugin is a [pinned download](../home/.chezmoiexternal.toml.tmpl),** because Amazon Linux does not offer it.
 
 ### Setting Up a Server
 
@@ -323,12 +322,11 @@ boundary](#trusted-folders).
 ## Shell
 
 The shell is zsh without a framework. Agents and scripts expect a POSIX-style shell, which rules out fish and Nushell. A
-few small files and two plugins from Homebrew do what I need from a framework.
+few small files and one plugin from Homebrew do what I need from a framework. It suggests commands from the history.
+Commands get no colors as you type, because a color should mean that something needs attention.
 
 [`~/.zshenv`](../home/dot_zshenv) points zsh at `~/.config/zsh`. The files in [`conf.d/`](../home/dot_config/zsh/conf.d)
-then load in alphabetical order. `tools.zsh` comes last, because syntax highlighting only works when it loads after
-everything else that changes the command line. Settings for one Mac go in `~/.config/zsh/local.zsh`, which chezmoi
-ignores.
+then load in alphabetical order. Settings for one Mac go in `~/.config/zsh/local.zsh`, which chezmoi ignores.
 
 ### Aliases and Functions
 
