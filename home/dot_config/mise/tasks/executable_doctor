@@ -20,6 +20,7 @@ main() {
 }
 
 check_mac() {
+    check_spotlight
     check_homebrew_packages
     check_backups
     check_login_services
@@ -60,7 +61,7 @@ check_homebrew_packages() {
     if output=$(brew bundle check --no-upgrade --verbose --file "$brewfile" </dev/null 2>&1); then
         report_success 'Every package in the Brewfile is installed.'
     else
-        report_problem 'The Brewfile is not fully installed. Run brew bundle install --no-upgrade.' "$(keep_matches '^→|^Error' <<<"$output")"
+        report_problem 'The Brewfile is not fully installed. Run brew bundle install --no-upgrade --file ~/.config/homebrew/Brewfile.' "$(keep_matches '^→|^Error' <<<"$output")"
     fi
 
     # cleanup only lists packages when it has no terminal to ask in.
@@ -111,7 +112,29 @@ check_disk() {
     if ((free_percent >= 15)); then
         report_success "The disk has $free_gigabytes GB free, which is $free_percent percent."
     else
-        report_problem "The disk has only $free_gigabytes GB free, which is $free_percent percent. Keep at least 15 percent free."
+        report_problem "The disk has only $free_gigabytes GB free, which is $free_percent percent. Keep at least 15 percent free." "$(suggest_colima_trim)"
+    fi
+}
+
+# colima's disk grows with its containers and stays large after they are gone.
+suggest_colima_trim() {
+    local disk="$HOME/.colima/_lima/_disks/colima/datadisk" gigabytes
+    if [[ ! -e "$disk" ]]; then
+        return
+    fi
+
+    gigabytes=$(du -k "$disk" | awk '{ print int($1 / 1048576) }')
+    if ((gigabytes >= 20)); then
+        echo "colima uses $gigabytes GB. While it runs, this returns what its containers no longer need:"
+        echo 'colima ssh -- sudo fstrim -v /mnt/lima-colima'
+    fi
+}
+
+check_spotlight() {
+    if [[ "$(mdutil -s /System/Volumes/Data 2>/dev/null)" == *'Indexing enabled'* ]]; then
+        report_success 'Spotlight is on.'
+    else
+        report_problem 'Spotlight is off, so installed App Store apps can look missing. A full disk turns it off. Free some space, then run this command.' 'sudo mdutil -i on /System/Volumes/Data'
     fi
 }
 

@@ -222,9 +222,9 @@ proves that only a named dev server can use the keys of a Mac. `mise.toml` and
 Three [tasks](../home/dot_config/mise/tasks) look after a Mac. A Linux server has the first two, with the checks and
 upgrades that apply there.
 
-**`doctor`** reports what needs attention and changes nothing. It covers files, packages, tools, disk space, backups,
-services, old [worktrees](#worktrees), the GitHub key and security settings. Some commands it uses could change things,
-so they run in a safe way.
+**`doctor`** reports what needs attention and changes nothing. It covers files, packages, tools, disk space, Spotlight,
+backups, services, old [worktrees](#worktrees), the GitHub key and security settings. Some commands it uses could change
+things, so they run in a safe way.
 
 - `task.run_auto_install` is off in the [mise config](../home/dot_config/mise/config.toml), because mise would otherwise
   install missing tools before it runs any task.
@@ -687,7 +687,8 @@ the [setup](#setting-up-a-mac) asks first. Ollama starts only when you run `svc 
 
 colima starts by hand and stays small. A [template](../home/dot_colima/_templates/default.yaml) sets the size of new
 instances and never changes an existing one. It repeats some of colima's defaults, because colima treats a missing
-setting as empty.
+setting as empty. Its disk keeps the space of deleted containers, so `doctor` shows how to get it back when the Mac runs
+low.
 
 ### Backups
 
