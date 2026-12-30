@@ -375,6 +375,11 @@ The [Git config](../home/dot_config/git/config) is short. These settings have re
 - **`merge.ff = only`** makes `git merge` stop when it would create a merge commit.
 - **`rebase.autoStash` is left off.** Putting a stash back unstages everything that was staged, which loses the progress
   of a review. Without it, Git refuses to pull into a checkout with changes, and that is the safe way to fail.
+- **`push.default = current`** pushes a branch to its own name on GitHub, whatever it tracks. A new [worktree
+  branch](#worktree-commands) tracks `origin/main`, and Git would otherwise refuse to push it.
+- **The [`protect-main`](../home/dot_config/git/hooks/executable_protect-main) hook** stops another branch from being
+  pushed to `main`. The Push buttons in Zed and VS Code would do that, because they push to the branch that is tracked.
+  Git older than 2.54 ignores the hook, so it does nothing on the servers yet.
 - **`rerere`** remembers how you solved a conflict, because repeated rebases bring the same conflict back.
 - **GitHub always uses SSH.** Git rewrites every `https://github.com/` address, so all access goes through [your
   key](#ssh-keys).

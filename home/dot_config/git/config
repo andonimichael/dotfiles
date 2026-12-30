@@ -37,4 +37,10 @@
 [fetch]
     prune = true
 [push]
+    # Branches from gwa track origin/main, and this still pushes them to their own name.
+    default = current
     autoSetupRemote = true
+[hook "protect-main"]
+    # Editors push a branch to the one it tracks, which is main. This runs beside the hooks of a repository.
+    event = pre-push
+    command = ~/.config/git/hooks/protect-main

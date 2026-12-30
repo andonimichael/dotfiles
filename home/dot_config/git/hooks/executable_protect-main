@@ -1,0 +1,10 @@
+#!/bin/bash
+# Stops a push that would put another branch on main. Git sends one line for each branch it is about to push.
+set -euo pipefail
+
+while read -r local_branch _ remote_branch _; do
+    if [[ "$remote_branch" == refs/heads/main && "$local_branch" != refs/heads/main ]]; then
+        echo "This would push ${local_branch#refs/heads/} straight to main. Run git push origin in a terminal and open a pull request." >&2
+        exit 1
+    fi
+done

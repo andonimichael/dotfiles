@@ -54,6 +54,13 @@ uses_forwarded_agent() {
     ! grep -Eq '^(identityagent|forwardagent yes)' <<<"$settings" && ssh-keygen -F github.com >/dev/null
 }
 
+protects_main() {
+    local hook=~/.config/git/hooks/protect-main
+    echo 'refs/heads/main 1 refs/heads/main 0' | "$hook" &&
+        echo 'refs/heads/octocat/topic 1 refs/heads/octocat/topic 0' | "$hook" &&
+        ! echo 'refs/heads/octocat/topic 1 refs/heads/main 0' | "$hook"
+}
+
 removes_worktree() {
     # shellcheck disable=SC2016
     run_in_login_shell '
@@ -88,6 +95,7 @@ check 'The shell loads its functions and plugin' has_working_shell
 check 'Mac files stay away' skips_mac_files
 check 'The old file is in the backup' has_backup
 check 'SSH uses the forwarded agent and trusts GitHub' uses_forwarded_agent
+check 'Only main can be pushed to main' protects_main
 check 'Worktrees can be created and removed' removes_worktree
 
 report=$(run_in_login_shell 'mise run doctor' 2>&1)
