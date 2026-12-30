@@ -15,8 +15,16 @@ main() {
 
     # Global tools move to the newest release that is at least five days old.
     mise upgrade
-    update_claude_plugins
+
+    # Plugins can come from GitHub, where a missed Touch ID prompt fails. That must not hide the result of the upgrades.
+    local has_updated_plugins=true
+    update_claude_plugins || has_updated_plugins=false
     mise run doctor
+
+    if [[ "$has_updated_plugins" == false ]]; then
+        echo "Claude's plugins were not all updated. The error is above the checks. If it is about GitHub, approve Touch ID when you run the update again." >&2
+        exit 1
+    fi
 }
 
 upgrade_homebrew() {
@@ -43,15 +51,18 @@ upgrade_linux_packages() {
     mise bootstrap packages upgrade
 }
 
+# One plugin that fails must not keep the others from updating.
 update_claude_plugins() {
-    local plugins plugin
-    claude plugin marketplace update
-    plugins=$(claude plugin list --json | jq -r '.[] | select(.scope == "user" and .enabled and (.id | endswith("@builtin") | not)) | .id')
+    local plugins plugin has_failed=false
+    claude plugin marketplace update || has_failed=true
+    # Without trap, a failure in here would also report that the whole update stopped.
+    plugins=$(trap - ERR && claude plugin list --json | jq -r '.[] | select(.scope == "user" and .enabled and (.id | endswith("@builtin") | not)) | .id') || return
     while read -r plugin; do
         if [[ -n "$plugin" ]]; then
-            claude plugin update --scope user "$plugin" </dev/null
+            claude plugin update --scope user "$plugin" </dev/null || has_failed=true
         fi
     done <<<"$plugins"
+    [[ "$has_failed" == false ]]
 }
 
 main

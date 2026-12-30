@@ -236,9 +236,9 @@ check.
 
 **`update`** upgrades Homebrew packages, mise tools and Claude plugins, then runs `doctor`. Homebrew lists its upgrades
 and asks before it starts. If that replaces Secretive, the task restarts its agent, which would otherwise [stop
-answering](https://github.com/maxgoedjen/secretive/issues/904). The task stops at the first failure. On a server it
-upgrades mise and the system packages in place of Homebrew. mise waits five days for its own releases too, but apt and
-dnf packages do not wait.
+answering](https://github.com/maxgoedjen/secretive/issues/904). The task stops at the first failure, except that a
+failed plugin update still ends with `doctor`. On a server it upgrades mise and the system packages in place of
+Homebrew. mise waits five days for its own releases too, but apt and dnf packages do not wait.
 
 **`check-packages`** counts Homebrew updates, known security problems and new major versions. A
 [LaunchAgent](../home/private_Library/LaunchAgents/local.dotfiles.check-packages.plist.tmpl) runs it on Mondays at 8:00,
