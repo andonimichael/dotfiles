@@ -25,7 +25,7 @@ prefix_rule(
     not_match = ["rm notes.txt"],
 )
 prefix_rule(
-    pattern = [["aws", "awssso", "ec2-add-key", "ec2-ssh", "rsync", "scp", "sftp", "ssh"]],
+    pattern = [["aws", "awssso", "ec2-add-key", "ec2-set-up", "ec2-ssh", "rsync", "scp", "sftp", "ssh"]],
     decision = "prompt",
     match = ["aws s3 ls", "ssh web-1"],
     not_match = ["ssh-keygen -l"],
