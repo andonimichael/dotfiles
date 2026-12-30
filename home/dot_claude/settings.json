@@ -27,6 +27,7 @@
       "Bash(awssso *)",
       "Bash(mise *aws-profiles*)",
       "Bash(ec2-add-key *)",
+      "Bash(ec2-set-up *)",
       "Bash(ec2-ssh *)",
       "Bash(ssh *)",
       "Bash(scp *)",
