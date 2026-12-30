@@ -35,14 +35,6 @@
       "Bash(rsync *)",
       "Read(~/.aws/**)",
       "Edit(~/.aws/**)",
-      "Bash(rm -r*)",
-      "Bash(rm -R*)",
-      "Bash(rm -f*)",
-      "Bash(rm * -r*)",
-      "Bash(rm * -R*)",
-      "Bash(rm * -f*)",
-      "Bash(rm *--recursive*)",
-      "Bash(rm *--force*)",
       "Bash(pnpm add *)",
       "Bash(pnpm * add *)",
       "Bash(pnpm dlx *)",
@@ -101,11 +93,16 @@
   "skipWorkflowUsageWarning": true,
   "autoCompactEnabled": false,
   "autoMode": {
+    "allow": [
+      "$defaults",
+      "Creating, changing or deleting anything inside Claude's own temporary folder, /private/tmp/claude-<user id>/ or /tmp/claude-<user id>/. This includes rm -rf on a folder in it, also through a shell variable that the same command sets to such a path"
+    ],
     "soft_deny": [
       "$defaults",
       "Staging or committing changes unless the user asked for it",
       "Any action against a real vendor account or live vendor API unless the user asked for it",
-      "Installing or upgrading tools on the machine, outside the project, unless the user asked for it"
+      "Installing or upgrading tools on the machine, outside the project, unless the user asked for it",
+      "Large, recursive or forced deletes such as rm -rf outside Claude's own temporary folder, unless the user asked for that delete"
     ]
   }
 }

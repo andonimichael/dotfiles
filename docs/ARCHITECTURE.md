@@ -637,15 +637,16 @@ is. This is a strong default and not a hard rule, because an agent may commit wh
 ### Claude Code
 
 [`settings.json`](../home/dot_claude/settings.json) runs Claude in auto mode, where it decides which commands are safe.
-Three lists limit it.
+These lists limit it.
 
 - **`deny` always blocks,** even when you ask for the command. It covers `sudo`, force pushes and `.env` files. Run
   those commands yourself. A script can still open a `.env` file, so this is a guard and not a wall.
-- **`ask` stops for approval every time.** It covers pushes, merges, rebases, pull requests, `rm` with recursive or
-  force options, new packages, AWS and SSH commands, and reading `~/.aws`. Installing from a lock file does not ask,
-  because it adds nothing new.
-- **`soft_deny` blocks until you ask for the action.** It adds staging, commits, real vendor accounts and new
-  tools on the machine to Claude's own list.
+- **`ask` stops for approval every time.** It covers pushes, merges, rebases, pull requests, new packages, AWS and SSH
+  commands, and reading `~/.aws`. Installing from a lock file does not ask, because it adds nothing new.
+- **`allow` in `autoMode` covers Claude's own temporary folder.** Deletes there never need you. There is no `ask` rule
+  for `rm`, because it would win over this one. Elsewhere, large or forced deletes are in the next list.
+- **`soft_deny` blocks until you ask for the action.** It adds staging, commits, real vendor accounts, new tools on the
+  machine and large deletes to Claude's own list.
 
 The settings name no default model, because it would go out of date. Claude saves one there when you set a default with
 `/model`. Undo that change, because `chezmoi update` does not pull while a file is changed. An MCP server that one
