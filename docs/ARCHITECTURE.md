@@ -639,8 +639,9 @@ Three lists limit it.
 - **`soft_deny` blocks until you ask for the action.** It adds staging, commits, real vendor accounts and new
   tools on the machine to Claude's own list.
 
-The settings name no default model, because it would go out of date. An MCP server that one project needs belongs in
-that project's `.mcp.json`.
+The settings name no default model, because it would go out of date. Claude saves one there when you set a default with
+`/model`. Undo that change, because `chezmoi update` does not pull while a file is changed. An MCP server that one
+project needs belongs in that project's `.mcp.json`.
 
 The [status line](../home/dot_claude/statusline.py) shows the model, location, changed lines, context left, cost, time
 and tokens. In a worktree, it names the repository and branch like the [prompt](#prompt).
