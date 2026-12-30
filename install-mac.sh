@@ -763,6 +763,7 @@ apply_dotfiles() {
         fi
         echo 'This also changes macOS settings, which the backup does not hold.'
         echo 'Homebrew and the App Store can take an hour or more and ask for your password along the way.'
+        echo 'Large downloads show no progress. MacTeX alone can look stuck for 20 minutes, so let it run.'
         confirm 'Apply the changes?' || fail 'No settings were changed.'
         run_chezmoi_apply
     fi
