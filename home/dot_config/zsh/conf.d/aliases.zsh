@@ -49,7 +49,6 @@ alias gsh='git show'
 # Git sync
 alias gf='git fetch'
 alias gpr='git pull --rebase'
-alias grom='git fetch origin && git rebase origin/main'
 alias gpo='git push origin'
 alias gpf='git push --force-with-lease'
 alias gpof='git push --force origin'

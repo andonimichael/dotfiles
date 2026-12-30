@@ -94,9 +94,29 @@ rexc() {
 }
 
 gwo() {
-    local worktrees worktree
-    worktrees=$(_list_worktrees) || return
-    worktree=$(fzf <<<"$worktrees") || return
+    local name=$1 main_checkout worktrees worktree branch
+    if [[ -z "$name" ]]; then
+        worktrees=$(_list_worktrees) || return
+        worktree=$(fzf <<<"$worktrees") || return
+        cd "$worktree"
+        return
+    fi
+
+    main_checkout=$(_find_main_checkout) || return
+    if [[ "$name" == main ]]; then
+        cd "$main_checkout" || return
+        branch=$(git branch --show-current)
+        if [[ "$branch" != main ]]; then
+            print -ru2 -- "The main checkout is on ${branch:-no branch} and not on main. Run git switch main to change that."
+        fi
+        return
+    fi
+
+    worktree=$(_get_worktree_path "$main_checkout" "$name") || return
+    if [[ ! -e "$worktree/.git" ]]; then
+        print -ru2 -- "There is no worktree named $name. Run gwa $name to create it."
+        return 1
+    fi
     cd "$worktree"
 }
 
@@ -152,6 +172,11 @@ _get_worktree_path() {
 
     if ! git check-ref-format --branch "$USERNAME/$name" &>/dev/null; then
         print -ru2 -- "\"$name\" is not a valid worktree name."
+        return 1
+    fi
+
+    if [[ "$name" == main ]]; then
+        print -u2 'main is the name of the main checkout. Open it with gwo main, or choose another name.'
         return 1
     fi
 
@@ -214,8 +239,8 @@ _create_worktree() {
         return
     fi
 
-    # Tracking origin/main would stop the first push from creating the branch on origin.
-    git -C "$main_checkout" worktree add --no-track -b "$branch" "$worktree" origin/main
+    # Status and pull then compare with main. The Git config still pushes to a branch with the same name.
+    git -C "$main_checkout" worktree add --track -b "$branch" "$worktree" origin/main
 }
 
 _remove_empty_parents() {

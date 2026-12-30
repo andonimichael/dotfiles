@@ -71,6 +71,16 @@ removes_worktree() {
         git commit -q --allow-empty -m Start
         git push -q origin main
         gwa topic
+        [[ "$(git rev-parse --abbrev-ref @{upstream})" == origin/main ]]
+        git commit -q --allow-empty -m Work
+        git push -q
+        [[ "$(git ls-remote --heads origin | wc -l)" == 2 ]]
+        git reset -q --hard origin/main
+        gwo main
+        [[ "$PWD" == ~/code/projects/app ]]
+        gwo topic
+        [[ "$PWD" == ~/code/projects/worktrees/app/topic ]]
+        if gwo missing || gwa main; then echo "gwo or gwa took a wrong name."; exit 1; fi
         touch .env
         if gwrm topic; then echo "gwrm deleted a personal file."; exit 1; fi
         rm .env

@@ -444,7 +444,8 @@ hides that folder. Zed only creates worktrees inside or beside a repository, so 
 | `gwa <name>`                 | Moves into the worktree, and creates it first if needed                         |
 | `claudew <name>`             | The same, then starts Claude                                                    |
 | `rexw <name>`, `rexc <name>` | Open the worktree in a new session of the Rex terminal, without and with Claude |
-| `gwo`                        | Picks a worktree from a list                                                    |
+| `gwo <name>`, `gwo main`     | Moves into a worktree that exists, or into the main checkout                    |
+| `gwo`                        | Picks one of them from a list                                                   |
 | `gwrm <name>`                | Removes the worktree, then its branch once the pull request is merged           |
 
 `gwa` reuses the branch `<username>/<name>` if it exists here or on GitHub, and otherwise starts it from a fresh
@@ -452,6 +453,10 @@ hides that folder. Zed only creates worktrees inside or beside a repository, so 
 Installing beats copying, because both keep one shared store and new installs are fast and small. It also links the
 private Claude files of the main checkout. `rexc` opens an interactive shell, because mise only loads the project's
 tools in one.
+
+A new branch tracks `origin/main`, so `git status` counts its commits ahead of `main`, `git pull` rebases onto `main`
+and `git diff @{upstream}` shows the whole change. A push still goes to a branch with its own name, because of
+[`push.default`](#git-settings).
 
 `gwa` stops in these cases.
 
