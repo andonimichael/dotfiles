@@ -26,7 +26,7 @@ fi
 mise upgrade
 
 claude plugin marketplace update
-plugins=$(claude plugin list --json | jq -r '.[] | select(.scope == "user" and .enabled) | .id')
+plugins=$(claude plugin list --json | jq -r '.[] | select(.scope == "user" and .enabled and (.id | endswith("@builtin") | not)) | .id')
 while read -r plugin; do
     if [[ -n "$plugin" ]]; then
         claude plugin update --scope user "$plugin" </dev/null
