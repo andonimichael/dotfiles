@@ -29,6 +29,5 @@ inoremap <Esc>f <C-o>w
 
 augroup commit_message
     autocmd!
-    " The columns mark the end of a 50 character subject and a 72 character body.
-    autocmd FileType gitcommit setlocal spell textwidth=72 colorcolumn=51,73
+    autocmd FileType gitcommit setlocal spell textwidth=72
 augroup END
