@@ -107,6 +107,7 @@ cask 'google-chrome'
 cask 'signal'
 cask 'slack'
 cask 'spotify'
+cask 'whatsapp'
 cask 'zoom'
 
 # Design
@@ -128,5 +129,4 @@ mas 'Developer', id: 640199958
 mas 'Keynote', id: 361285480
 mas 'Numbers', id: 361304891
 mas 'Pages', id: 361309726
-mas 'WhatsApp', id: 310633997
 mas 'Xcode', id: 497799835
