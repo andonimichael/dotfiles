@@ -16,6 +16,11 @@
     untrackedCache = true
 [interactive]
     diffFilter = "if command -v delta >/dev/null; then delta --color-only; else cat; fi"
+[delta]
+    # Line numbers in the margin replace the boxes and blank lines around each file and section.
+    line-numbers = true
+    file-decoration-style = none
+    hunk-header-style = omit
 [alias]
     dft = -c diff.external=difft diff
     lg = log --graph --format='%C(auto)%h%Creset %s%C(auto)%d%Creset %C(green)%ar%Creset %C(blue)%an%Creset'
