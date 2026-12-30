@@ -19,7 +19,8 @@ Worktrees live in `~/code/projects/worktrees/<repository>/<topic>`. These shell 
 | `gwa <topic>`                  | Creates the worktree if needed, installs the project and moves into it |
 | `claudew <topic>`              | Does the same, then starts Claude                                      |
 | `rexw <topic>`, `rexc <topic>` | Open the worktree in a new Rex session, without and with Claude        |
-| `gwo`                          | Picks a worktree from a list and moves into it                         |
+| `gwo <topic>`, `gwo main`      | Moves into a worktree that exists, or into the main checkout           |
+| `gwo`                          | Picks one of them from a list                                          |
 | `gwl`, `gwp`                   | List worktrees and clean up after deleted ones                         |
 | `gwrm <topic>`                 | Removes the worktree, then the branch once its pull request is merged  |
 
@@ -55,7 +56,7 @@ Worktrees live in `~/code/projects/worktrees/<repository>/<topic>`. These shell 
 History is linear. Every change lands by rebase through a pull request, and nothing creates a merge commit.
 
 1. Commit in the worktree.
-2. Rebase onto a fresh `origin/main` with `git fetch origin && git rebase origin/main`, or `grom` for short.
+2. Rebase onto a fresh `origin/main` with `git pull --rebase`, or `gpr` for short.
 3. Prove that every commit passes on its own with `git rebase --exec '<checks>' origin/main`.
 4. Push the branch and open a pull request.
 5. Once the checks pass, land it with `gh pr merge --rebase`.
