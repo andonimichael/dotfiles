@@ -26,9 +26,9 @@ check() {
 has_every_tool() {
     # shellcheck disable=SC2016
     run_in_login_shell '
-        for tool in aws bat btop buf chezmoi claude cloudflared codex delta difft doppler dust eza fd flyctl fzf gh gitleaks \
-            hyperfine jq k6 node opencode pnpm rg shellcheck shfmt stripe supabase terraform tofu uv xh yq zoxide; do
-            $tool --version &>/dev/null || $tool version &>/dev/null || { echo "$tool does not run."; exit 1; }
+        for tool in aws bat btop buf chezmoi claude cloudflared codex delta difft doppler dust eza fd ffmpeg flyctl fzf gh gitleaks \
+            hyperfine jq k6 magick node opencode pnpm rg shellcheck shfmt stripe supabase terraform tofu uv xh yq yt-dlp zoxide; do
+            $tool --version &>/dev/null || $tool version &>/dev/null || $tool -version &>/dev/null || { echo "$tool does not run."; exit 1; }
         done
         [[ -z "$(mise ls --missing)" ]]'
 }

@@ -69,7 +69,7 @@ check_server() {
         fail 'sudo needs a password here, so run this script in a terminal on the server.'
     fi
 
-    local free_gigabytes minimum_gigabytes=6
+    local free_gigabytes minimum_gigabytes=8
     free_gigabytes=$(df -k "$HOME" | awk 'NR == 2 { print int($4 / 1048576) }')
     if [[ ! -x ~/.local/bin/mise ]] && ((free_gigabytes < minimum_gigabytes)); then
         fail "Only $free_gigabytes GB are free, and the tools need $minimum_gigabytes GB. Give the server a larger disk."

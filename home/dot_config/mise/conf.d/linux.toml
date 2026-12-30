@@ -1,5 +1,5 @@
 # The packages and tools of a Linux server. The Brewfile lists those of a Mac. Left out here are apps, containers,
-# databases, media and document tools, and tools without a Linux build for ARM, such as tlrc.
+# databases, document tools, and tools without a Linux build for ARM, such as tlrc.
 
 [bootstrap.packages]
 'apt:build-essential' = 'latest'
@@ -55,6 +55,11 @@ flyctl = 'latest'
 k6 = 'latest'
 stripe = 'latest'
 supabase = 'latest'
+
+# Media
+ffmpeg = 'latest'
+imagemagick = 'latest'
+yt-dlp = 'latest'
 
 # Agents
 claude = 'latest'

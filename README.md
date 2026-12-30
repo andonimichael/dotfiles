@@ -135,7 +135,7 @@ A server needs the SSM agent, outbound access to AWS and an instance role that a
 ## Set Up a Linux Server
 
 A dev server gets the same shell, Git settings, command-line tools and agents as the Mac. It needs Ubuntu 26.04, Amazon
-Linux 2023 or a later version of either, and at least 6 GB of free disk space. I give mine 20 GB or more.
+Linux 2023 or a later version of either, and at least 8 GB of free disk space.
 
 For an EC2 server, set up [your AWS accounts](#your-aws-accounts) first. Give the server an instance role with
 `AmazonSSMManagedEC2InstanceDefaultPolicy` and nothing more, because every program and agent on it can use that role.
