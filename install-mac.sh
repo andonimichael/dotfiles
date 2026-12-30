@@ -207,7 +207,7 @@ check_repository_origin() {
     echo "The setup uses $(shorten_home "$repository_folder"), a clone of $origin."
     if [[ "$(to_lowercase "$origin")" != "$(to_lowercase "https://github.com/$repository.git")" ]]; then
         echo "This script belongs to https://github.com/$repository.git."
-        confirm 'Use that clone anyway?' || fail 'Run install.sh from the clone you want, or set DOTFILES_REPOSITORY.'
+        confirm 'Use that clone anyway?' || fail 'Run install-mac.sh from the clone you want, or set DOTFILES_REPOSITORY.'
     fi
 }
 

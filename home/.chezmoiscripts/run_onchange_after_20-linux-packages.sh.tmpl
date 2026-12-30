@@ -1,0 +1,5 @@
+#!/bin/bash
+# Package list hash: {{ include "dot_config/mise/conf.d/linux.toml" | sha256sum }}
+set -euo pipefail
+
+"$HOME/.local/bin/mise" bootstrap packages apply --yes --update

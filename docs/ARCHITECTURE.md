@@ -1,7 +1,7 @@
 # Dotfiles Architecture
 
-This repository turns a fresh Mac into a working machine and keeps every Mac in step afterwards. This document explains
-how it works and why. The [README](../README.md) shows how to set it up, use it and make it yours.
+This repository turns a fresh Mac or Linux server into a working machine and keeps it in step afterwards. This document
+explains how it works and why. The [README](../README.md) shows how to set it up, use it and make it yours.
 
 "I" is the owner of this repository and "you" is anyone who runs it. Where a choice is only my taste, the text says so.
 
@@ -9,6 +9,7 @@ how it works and why. The [README](../README.md) shows how to set it up, use it 
 
 - [Overview](#overview)
 - [Setting Up a Mac](#setting-up-a-mac)
+- [Linux Servers](#linux-servers)
 - [How an Apply Works](#how-an-apply-works)
 - [Keeping a Mac Healthy](#keeping-a-mac-healthy)
 - [Packages](#packages)
@@ -25,8 +26,8 @@ how it works and why. The [README](../README.md) shows how to set it up, use it 
 ## Overview
 
 [chezmoi](https://www.chezmoi.io) copies or links the files in `home/` to the home directory and runs the setup scripts
-beside them. Homebrew installs packages and apps. mise installs language runtimes. Everything else is configuration for
-those tools.
+beside them. On a Mac, Homebrew installs packages and apps and mise installs language runtimes. On a [Linux
+server](#linux-servers), mise installs both. Everything else is configuration for those tools.
 
 I chose chezmoi because it is the most widely used tool made for dotfiles. Templates, setup scripts and prompts are
 built in, so the repository needs no glue code of its own.
@@ -56,9 +57,9 @@ Each setting belongs to one layer, so it has one home.
 
 ## Setting Up a Mac
 
-[`install.sh`](../install.sh) takes a Mac from nothing to its first apply. Everything it does could be typed by hand,
-and the [README](../README.md#set-up-by-hand) shows how. The script exists because the steps depend on each other: the
-apply needs chezmoi, a clone, an SSH key and your answers.
+[`install-mac.sh`](../install-mac.sh) takes a Mac from nothing to its first apply. Everything it does could be typed by
+hand, and the [README](../README.md#set-up-by-hand) shows how. The script exists because the steps depend on each other:
+the apply needs chezmoi, a clone, an SSH key and your answers.
 
 - **It is one file that works alone.** On a new Mac it runs before anything else is there, so it uses only what macOS
   ships until Homebrew is installed. macOS ships bash 3.2, so it avoids newer features.
@@ -90,6 +91,52 @@ are in place. Your shell and Git therefore keep working when an apply fails.
 
 At the end it offers to move the backup to the Trash. That can still be undone, which deleting the folder cannot.
 
+## Linux Servers
+
+A dev server is a remote copy of the Mac's command line. It has the same shell, Git settings, tools and agents, but no
+apps, services or backups. The two operating systems supported are Ubuntu 26.04 and Amazon Linux 2023.
+
+- **One source for both systems.** [`.chezmoiignore`](../home/.chezmoiignore) lists what only one of them gets. Shared
+  files check the system only where a command or path differs.
+- **mise replaces Homebrew.** Amazon Linux has an older C library than Homebrew fully supports, so Homebrew would build
+  many packages from source. mise downloads finished tools, and they wait [five days](#release-waits) too.
+- **[`linux.toml`](../home/dot_config/mise/conf.d/linux.toml) is the package list.** mise installs the system packages
+  in it with apt or dnf, and the tools for your user. The Brewfile and this list are separate, so a new command-line
+  tool goes in both.
+- **The zsh plugins are [pinned downloads](../home/.chezmoiexternal.toml.tmpl),** because Amazon Linux does not offer
+  them.
+
+### Setting Up a Server
+
+[`install-linux.sh`](../install-linux.sh) installs Git and mise, clones this repository and applies it. It is separate
+from the Mac script, because each has to work alone as one file and most steps differ. It asks nothing when it gets your
+details from outside. Files that an apply would replace are first copied to `~/dotfiles-backup-<date>`. A rerun updates
+a clone without changes of its own. On a new Ubuntu server, the script waits until apt is free.
+
+[`ec2-set-up`](../home/dot_local/bin/executable_ec2-set-up) runs it from the Mac. It adds your key with
+[`ec2-add-key`](#keys-on-servers), then sends the script and the details that chezmoi saved. The user has your Mac
+username, because [worktree branches](#worktree-commands) start with it.
+
+### Keys on a Dev Server
+
+A server has no Secure Enclave, so it stores no key. It borrows the keys of the Mac through agent forwarding while you
+are connected.
+
+- **Only servers you set up can do this.** `ec2-set-up` writes one file per server to `~/.ssh/dev-servers.d`. Everywhere
+  else, forwarding stays off. If another server takes the name, `ec2-add-key` deletes the file.
+- **Only the full name works,** because another account can have a server with the same short name.
+- **Touch ID still guards each use.** Anyone with root on the server can ask for a signature while you are connected,
+  with any key in Secretive. Reject a request you did not expect.
+- **An approved connection to GitHub stays open for 15 minutes,** as on the Mac. Root on the server could use it too.
+- **Agents cannot reach GitHub once you disconnect.** A key on the server would solve that, but anyone who copies it
+  gets your whole account.
+
+### AWS on a Server
+
+A server has no AWS profiles, so the AWS CLI falls back to the role of the instance. That bypasses the
+[view-only rule](#sign-in) for agents. The role should therefore allow Systems Manager and nothing else.
+AWS's `AmazonSSMManagedInstanceCore` also allows reading parameters, so use `AmazonSSMManagedEC2InstanceDefaultPolicy`.
+
 ## How an Apply Works
 
 ```mermaid
@@ -103,6 +150,8 @@ flowchart TD
     settings --> services["60 Services, 70 Backup exclusions"]
     services --> clone["80 Clone repositories"]
 ```
+
+The diagram shows a Mac. A Linux server runs only three scripts, 20 for its own packages, 30 and 80.
 
 The [scripts](../home/.chezmoiscripts) run in the order of their numbers. The Homebrew script runs once. Each other
 script runs again only when its own text or a file it depends on changes, so most applies run none of them. This also
@@ -141,7 +190,7 @@ this repository. Codex also ignores a linked rules file.
 ### Your Answers
 
 [`chezmoi init`](../home/.chezmoi.toml.tmpl) asks for your name, email, GitHub account and the path of your repository
-list. It saves them on the Mac with the folder of this repository, so the repository works from any folder and never
+list. It saves them on the machine with the folder of this repository, so the repository works from any folder and never
 contains your details. Git and SSH get the answers through two templates. Without a name and email, Git refuses to
 commit instead of guessing.
 
@@ -163,12 +212,15 @@ a folder you choose. It never changes a list that exists, because another Mac ma
 
 prek runs Git hooks. [`prek.toml`](../prek.toml) sets the same checks for each commit and for
 [CI](../.github/workflows/ci.yml). They cover shell scripts, formatting, JSON, TOML and secrets. CI also scans the whole
-history for secrets and applies everything except the scripts to a temporary home. `mise.toml` and `mise.lock` pin the
-tools behind the checks.
+history for secrets. On a Mac, it applies everything except the scripts to a temporary home. For Linux, it runs the
+real setup twice in a container of each system and [checks the result](../tests/check-linux-setup.sh). Another check
+proves that only a named dev server can use the keys of a Mac. `mise.toml` and
+`mise.lock` pin the tools behind the checks.
 
 ## Keeping a Mac Healthy
 
-Three [tasks](../home/dot_config/mise/tasks) look after a Mac.
+Three [tasks](../home/dot_config/mise/tasks) look after a Mac. A Linux server has the first two, with the checks and
+upgrades that apply there.
 
 **`doctor`** reports what needs attention and changes nothing. It covers files, packages, tools, disk space, backups,
 services, old [worktrees](#worktrees), the GitHub key and security settings. Some commands it uses could change things,
@@ -184,7 +236,9 @@ check.
 
 **`update`** upgrades Homebrew packages, mise tools and Claude plugins, then runs `doctor`. Homebrew lists its upgrades
 and asks before it starts. If that replaces Secretive, the task restarts its agent, which would otherwise [stop
-answering](https://github.com/maxgoedjen/secretive/issues/904). The task stops at the first failure.
+answering](https://github.com/maxgoedjen/secretive/issues/904). The task stops at the first failure. On a server it
+upgrades mise and the system packages in place of Homebrew. mise waits five days for its own releases too, but apt and
+dnf packages do not wait.
 
 **`check-packages`** counts Homebrew updates, known security problems and new major versions. A
 [LaunchAgent](../home/private_Library/LaunchAgents/local.dotfiles.check-packages.plist.tmpl) runs it on Mondays at 8:00,
@@ -442,11 +496,11 @@ security find-generic-password -s <vendor>-<account_name> -w
 ### SSH Keys
 
 Each account has one key per Mac. A key never leaves the chip that made it, so a lost Mac costs only its own keys, which
-you revoke.
+you revoke. A server stores no key and [borrows them](#keys-on-a-dev-server).
 
 The [SSH config](../home/private_dot_ssh/config.tmpl) names only the public half, which tells SSH which key to ask
 Secretive for. A connection stays open for 15 minutes after its last use, so Touch ID asks once per stretch of work and
-not once per command. Agent forwarding is off, so a server can never use your keys.
+not once per command. Agent forwarding is off, except for [dev servers](#keys-on-a-dev-server) you set up.
 
 ### Account Names
 

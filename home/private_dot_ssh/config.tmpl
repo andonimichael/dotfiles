@@ -1,14 +1,22 @@
+{{ if eq .chezmoi.os "darwin" -}}
+# Your dev servers, written by ec2-set-up. Only they can use your keys, and each use still asks for Touch ID.
+Include ~/.ssh/dev-servers.d/*
+
 # colima adds this line itself when it is missing.
 Include ~/.colima/ssh_config
 
+{{ end -}}
 {{ if .githubAccount -}}
-# Secretive holds the private key. The public key tells ssh which one to use.
 Host github-{{ .githubAccount }} github.com
     HostName github.com
     User git
+{{- if eq .chezmoi.os "darwin" }}
+    # Secretive holds the private key. The public key tells ssh which one to use.
     IdentityFile ~/.ssh/github-{{ .githubAccount }}.pub
+{{- end }}
 
 {{ end -}}
+{{ if eq .chezmoi.os "darwin" -}}
 # EC2 servers by full name, such as web-1.store-admin.aws.
 Host *.*.aws
     Tag ec2
@@ -27,9 +35,12 @@ Match tagged ec2
     IdentityFile ~/.ssh/aws-ec2.pub
     ProxyCommand ~/.local/bin/ec2-ssh connect '%n' %p
 
+{{ end -}}
 Host *
+{{- if eq .chezmoi.os "darwin" }}
     IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
     IdentitiesOnly yes
+{{- end }}
     ForwardAgent no
     ControlMaster auto
     ControlPath ~/.ssh/control-%r@%n:%p

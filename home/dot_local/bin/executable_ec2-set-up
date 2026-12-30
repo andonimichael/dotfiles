@@ -1,0 +1,71 @@
+#!/bin/bash
+# Turns an EC2 server into a dev server with these dotfiles, and lets it use the SSH keys of this Mac.
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+
+dev_servers="$HOME/.ssh/dev-servers.d"
+
+main() {
+    if (($# < 1 || $# > 2)) || [[ "$1" == -* ]]; then
+        fail 'Usage: ec2-set-up <server> [user]. The default user has your username on this Mac.'
+    fi
+
+    local server=$1 user found profile instance_id
+    # Worktree branches start with the username, so the server uses the one of this Mac.
+    user=${2:-$(id -un)}
+    found=$(ec2-ssh find "$server")
+    read -r profile instance_id <<<"$found"
+    if [[ "$server" != *.*.aws ]]; then
+        server="$server.$profile.aws"
+    fi
+
+    ec2-add-key "$server" "$user"
+    # This comes first, so one tool that fails to install does not keep the server from GitHub.
+    allow_agent_forwarding "$server" "$user"
+    install_dotfiles "$server" "$user"
+    echo "$server ($instance_id) is ready. Connect with: ssh $server"
+}
+
+install_dotfiles() {
+    local server=$1 user=$2 installer answers
+    installer="$(chezmoi execute-template '{{ .chezmoi.workingTree }}' </dev/null)/install-linux.sh"
+    if [[ ! -f "$installer" ]]; then
+        fail "$installer is missing. Update your dotfiles first."
+    fi
+    answers=$(print_answers)
+
+    echo "The setup of $server starts now and takes a few minutes."
+    # A shared connection would stay open with the old login shell. The setup needs no keys, so it cannot use them.
+    { echo "$answers" && cat "$installer"; } | ssh -o ControlPath=none -o ForwardAgent=no "$user@$server" bash -s
+}
+
+print_answers() {
+    local name email github_account
+    name=$(chezmoi execute-template '{{ .name }}' </dev/null) || return
+    email=$(chezmoi execute-template '{{ .email }}' </dev/null) || return
+    github_account=$(chezmoi execute-template '{{ .githubAccount }}' </dev/null) || return
+    if [[ -z "$name" || -z "$email" || -z "$github_account" ]]; then
+        fail 'chezmoi does not know your details. Run chezmoi init --prompt first.'
+    fi
+    printf 'export DOTFILES_NAME=%q DOTFILES_EMAIL=%q DOTFILES_GITHUB_ACCOUNT=%q\n' "$name" "$email" "$github_account"
+    if [[ -n "${DOTFILES_REPOSITORY:-}" ]]; then
+        printf 'export DOTFILES_REPOSITORY=%q\n' "$DOTFILES_REPOSITORY"
+    fi
+}
+
+# Only the full name gets this, because another account can have a server with the same short name.
+allow_agent_forwarding() {
+    local server=$1 user=$2
+    (umask 077 && mkdir -p "$dev_servers")
+    printf 'Host %s\n    User %s\n    ForwardAgent yes\n' "$server" "$user" >"$dev_servers/$server"
+    # An open connection stays without the keys, so the next login must not share it.
+    ssh -O stop "$server" 2>/dev/null || true
+}
+
+fail() {
+    echo "$1" >&2
+    exit 1
+}
+
+main "$@"

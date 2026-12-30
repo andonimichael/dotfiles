@@ -12,8 +12,11 @@ fi
 
 # zsh-syntax-highlighting only works when it loads after everything else that changes the command line.
 for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
-    if [[ -r "/opt/homebrew/share/$plugin/$plugin.zsh" ]]; then
-        source "/opt/homebrew/share/$plugin/$plugin.zsh"
-    fi
+    for folder in /opt/homebrew/share "$HOME/.local/share"; do
+        if [[ -r "$folder/$plugin/$plugin.zsh" ]]; then
+            source "$folder/$plugin/$plugin.zsh"
+            break
+        fi
+    done
 done
-unset plugin
+unset plugin folder

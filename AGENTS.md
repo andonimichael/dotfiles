@@ -33,3 +33,4 @@ Read it before you change anything, and ask before you depart from it.
 - **Make every script safe to run twice.**
 - **Keep template actions inside comments in `.sh.tmpl` files.** The file then stays valid shell for shellcheck and
   shfmt.
+- **Test Linux changes in a container.** Run `tests/test-linux.sh` with `ubuntu:26.04` and `amazonlinux:2023`.

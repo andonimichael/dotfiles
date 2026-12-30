@@ -252,7 +252,7 @@ _link_claude_files() {
 }
 
 _list_personal_files() {
-    local main_checkout=$1 worktree=$2 ignored matches files file
+    local main_checkout=$1 worktree=$2 ignored matches files file empty_folder check_result
     ignored=$(git -C "$worktree" status --porcelain -z --untracked-files=all --ignored=matching) || return
     local -a paths=(${${(M)${(0)ignored}:#'!! '*}#'!! '})
     if (($#paths == 0)); then
@@ -261,8 +261,11 @@ _list_personal_files() {
 
     # An empty work tree hides the project's own .gitignore files, so only personal patterns match. The added name makes
     # git treat a folder as a folder.
-    matches=$(print -rN -- ${paths/%\//\/x} | git -C /var/empty --git-dir="$main_checkout/.git" --work-tree=/var/empty check-ignore -z --no-index --stdin)
-    if (($? > 1)); then
+    empty_folder=$(mktemp -d) || return
+    matches=$(print -rN -- ${paths/%\//\/x} | git -C "$empty_folder" --git-dir="$main_checkout/.git" --work-tree="$empty_folder" check-ignore -z --no-index --stdin)
+    check_result=$?
+    rmdir "$empty_folder"
+    if ((check_result > 1)); then
         return 1
     fi
 

@@ -7,7 +7,9 @@ GIT_PS1_STATESEPARATOR=''
 
 for git_prompt in \
     /opt/homebrew/etc/bash_completion.d/git-prompt.sh \
-    /Library/Developer/CommandLineTools/usr/share/git-core/git-prompt.sh; do
+    /Library/Developer/CommandLineTools/usr/share/git-core/git-prompt.sh \
+    /usr/lib/git-core/git-sh-prompt \
+    /usr/share/git-core/contrib/completion/git-prompt.sh; do
     if [[ -r "$git_prompt" ]]; then
         source "$git_prompt"
         break

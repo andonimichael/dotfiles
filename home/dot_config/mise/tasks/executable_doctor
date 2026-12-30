@@ -1,5 +1,5 @@
 #!/bin/bash
-#MISE description="Report what needs attention on this Mac, and change nothing"
+#MISE description="Report what needs attention on this machine, and change nothing"
 set -u
 
 problems=0
@@ -7,20 +7,33 @@ problems=0
 main() {
     cd ~ || exit
     check_dotfiles
-    check_packages
     check_tools
     check_path
     check_disk
+    check_worktrees
+    if [[ "$OSTYPE" == darwin* ]]; then
+        check_mac
+    else
+        check_linux
+    fi
+    print_result
+}
+
+check_mac() {
+    check_homebrew_packages
     check_backups
     check_login_services
-    check_worktrees
     check_repository_list
     check_github_key
     check_tailscale
     check_firewall
     check_sudo
     print_manual_steps
-    print_result
+}
+
+check_linux() {
+    check_system_packages
+    check_forwarded_agent
 }
 
 check_dotfiles() {
@@ -35,7 +48,7 @@ check_dotfiles() {
     fi
 }
 
-check_packages() {
+check_homebrew_packages() {
     if ! is_installed brew; then
         return
     fi
@@ -146,7 +159,7 @@ check_login_services() {
 check_worktrees() {
     local worktrees="$HOME/code/projects/worktrees" old_worktrees=''
     if [[ -d "$worktrees" ]]; then
-        old_worktrees=$(cd "$worktrees" && find . -type d -exec test -e '{}/.git' \; -prune -Btime +7 -print | sed 's|^\./||')
+        old_worktrees=$(cd "$worktrees" && find . -type d -exec test -e '{}/.git' \; -prune -exec sh -c 'test -n "$(find "$1/.git" -prune -mtime +7)"' sh '{}' \; -print | sed 's|^\./||')
     fi
 
     if [[ -z "$old_worktrees" ]]; then
@@ -166,7 +179,7 @@ check_repository_list() {
     if [[ -n "$list" && -e "${list/#\~/$HOME}" ]]; then
         report_success 'The repository list exists.'
     else
-        report_problem "There is no repository list at ${list:-the path chezmoi saved}. Run install.sh in the dotfiles repository to create it."
+        report_problem "There is no repository list at ${list:-the path chezmoi saved}. Run install-mac.sh in the dotfiles repository to create it."
     fi
 }
 
@@ -179,7 +192,7 @@ check_github_key() {
     agent=${agent/#\~/$HOME}
 
     if [[ "$public_key_file" != *.pub || ! -s "$public_key_file" ]]; then
-        report_problem 'The GitHub key is not set up. Run install.sh in the dotfiles repository.'
+        report_problem 'The GitHub key is not set up. Run install-mac.sh in the dotfiles repository.'
         return
     fi
 
@@ -220,7 +233,29 @@ check_sudo() {
     if grep -Eqs '^auth.*pam_tid' /etc/pam.d/sudo_local; then
         report_success 'sudo accepts Touch ID.'
     else
-        report_problem 'sudo does not accept Touch ID. Run install.sh in the dotfiles repository to turn it on.'
+        report_problem 'sudo does not accept Touch ID. Run install-mac.sh in the dotfiles repository to turn it on.'
+    fi
+}
+
+check_system_packages() {
+    if ! is_installed mise; then
+        return
+    fi
+
+    local output
+    if output=$(mise bootstrap packages status --missing </dev/null 2>&1); then
+        report_success 'Every system package is installed.'
+    else
+        report_problem 'Some system packages are missing. Run mise bootstrap packages apply.' "$output"
+    fi
+}
+
+check_forwarded_agent() {
+    # An agent that hangs must not hang this check.
+    if timeout 10 ssh-add -L &>/dev/null; then
+        report_success 'Git can use the SSH keys of your Mac.'
+    else
+        report_problem 'Your Mac shares no SSH keys, so Git cannot reach GitHub. For an EC2 server, connect with the full name that ec2-set-up printed. For another one, see the README.'
     fi
 }
 

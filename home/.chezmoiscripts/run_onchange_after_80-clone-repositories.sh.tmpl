@@ -1,5 +1,5 @@
 #!/bin/bash
-# Repository list: {{ $list := .repositoryList | replaceAllRegex "^~" .chezmoi.homeDir }}{{ if stat $list }}{{ output "/usr/bin/stat" "-f" "%m %z %Sf" $list | trim }}{{ else }}missing{{ end }}
+# Repository list: {{ $list := .repositoryList | replaceAllRegex "^~" .chezmoi.homeDir }}{{ if not (stat $list) }}missing{{ else if eq .chezmoi.os "darwin" }}{{ output "/usr/bin/stat" "-f" "%m %z %Sf" $list | trim }}{{ else }}{{ output "/usr/bin/stat" "-c" "%Y %s" $list | trim }}{{ end }}
 set -euo pipefail
 
 list=$("$CHEZMOI_EXECUTABLE" execute-template --source "$CHEZMOI_SOURCE_DIR" '{{ .repositoryList }}')
@@ -50,11 +50,11 @@ report_failure() {
 }
 
 if [[ ! -e "$list" ]]; then
-    echo "No repositories were cloned, because $list does not exist or iCloud Drive has not synced it yet."
+    echo "No repositories were cloned, because $list does not exist. On a Mac, iCloud Drive may not have synced it yet."
     exit
 fi
 
-if [[ "$(stat -f %Sf "$list")" == *dataless* ]]; then
+if [[ "$OSTYPE" == darwin* && "$(stat -f %Sf "$list")" == *dataless* ]]; then
     brctl download "$list" || true
     echo 'No repositories were cloned, because iCloud Drive is still downloading the list. Run chezmoi apply again in a minute.'
     exit

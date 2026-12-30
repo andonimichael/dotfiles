@@ -1,2 +1,31 @@
 # Machine-only settings. chezmoi refuses to add an ignored file.
 .config/zsh/local.zsh
+
+{{ if ne .chezmoi.os "darwin" -}}
+# Only for a Mac.
+.chezmoiscripts/10-install-homebrew.sh
+.chezmoiscripts/20-brew-bundle.sh
+.chezmoiscripts/40-macos-defaults.sh
+.chezmoiscripts/50-code-extensions.sh
+.chezmoiscripts/60-services.sh
+.chezmoiscripts/70-time-machine-exclusions.sh
+.colima
+.config/asimov
+.config/code
+.config/homebrew
+.config/mise/tasks/aws-profiles
+.config/mise/tasks/check-packages
+.config/rex
+.config/zed
+.local/bin/ec2-*
+.local/bin/project-mypy
+.ssh/dev-servers.d
+.ssh/known_hosts.d
+Library
+{{ end -}}
+
+{{ if ne .chezmoi.os "linux" -}}
+# Only for a Linux server.
+.chezmoiscripts/20-linux-packages.sh
+.config/mise/conf.d/linux.toml
+{{ end -}}

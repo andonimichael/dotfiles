@@ -1,5 +1,9 @@
 #!/bin/bash
 # mise config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+# Linux tools hash: {{ if eq .chezmoi.os "linux" }}{{ include "dot_config/mise/conf.d/linux.toml" | sha256sum }}{{ else }}none{{ end }}
 set -euo pipefail
 
-/opt/homebrew/bin/mise install
+# Homebrew installs mise on a Mac, and install-linux.sh puts it in ~/.local/bin.
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+
+mise install

@@ -49,7 +49,7 @@ main() {
             server="$server.$profile.aws"
         fi
     fi
-    echo "The key is in place. Connect with: ssh $([[ "$user" == ec2-user ]] || echo "$user@")$server"
+    echo "The key is in place. Connect with: ssh $user@$server"
 }
 
 save_public_key() {
@@ -168,10 +168,18 @@ run_on_server() {
 save_host_keys() {
     local host_keys=$1 server=$2 folder="$HOME/.ssh/known_hosts.d"
     (umask 077 && mkdir -p "$folder")
-    awk '$1 ~ /^(ssh|ecdsa)-/ && $2 ~ /^[A-Za-z0-9+\/=]+$/ { print "*", $1, $2 }' <<<"$host_keys" >"$folder/$server"
-    if [[ ! -s "$folder/$server" ]]; then
+    host_keys=$(awk '$1 ~ /^(ssh|ecdsa)-/ && $2 ~ /^[A-Za-z0-9+\/=]+$/ { print "*", $1, $2 }' <<<"$host_keys")
+    if [[ -z "$host_keys" ]]; then
         fail "$server did not send its host keys."
     fi
+
+    # Another server with the name of a dev server must not get to use your keys.
+    local dev_server="$HOME/.ssh/dev-servers.d/$server"
+    if [[ -e "$dev_server" && "$host_keys" != "$(cat "$folder/$server" 2>/dev/null)" ]]; then
+        rm "$dev_server"
+        echo "$server is a new server, so it can no longer use your SSH keys. Run ec2-set-up to allow it again."
+    fi
+    echo "$host_keys" >"$folder/$server"
 }
 
 fail() {

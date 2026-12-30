@@ -2,7 +2,8 @@
 {{- $name := get . "name" | default "" -}}
 {{- $email := get . "email" | default "" -}}
 {{- $githubAccount := get . "githubAccount" | default "" -}}
-{{- $repositoryList := get . "repositoryList" | default $defaults.repositoryList -}}
+{{- $defaultRepositoryList := eq .chezmoi.os "linux" | ternary "~/.config/dotfiles/repositories.txt" $defaults.repositoryList -}}
+{{- $repositoryList := get . "repositoryList" | default $defaultRepositoryList -}}
 {{- if stdinIsATTY -}}
 {{-     $name = promptStringOnce . "name" "Your name for Git commits" $name | trim -}}
 {{-     $email = promptStringOnce . "email" "Your email for Git commits" $email | trim -}}

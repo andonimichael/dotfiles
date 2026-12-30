@@ -1,0 +1,62 @@
+# The packages and tools of a Linux server. The Brewfile lists those of a Mac. Left out here are apps, containers,
+# databases, media and document tools, and tools without a Linux build for ARM, such as tlrc.
+
+[bootstrap.packages]
+'apt:build-essential' = 'latest'
+'apt:git' = 'latest'
+'apt:python3' = 'latest'
+'apt:tree' = 'latest'
+'apt:vim' = 'latest'
+'apt:zsh' = 'latest'
+'dnf:gcc-c++' = 'latest'
+'dnf:git' = 'latest'
+# Node.js needs it, and Amazon Linux does not install it by default.
+'dnf:libatomic' = 'latest'
+'dnf:make' = 'latest'
+'dnf:python3' = 'latest'
+'dnf:tree' = 'latest'
+'dnf:vim-enhanced' = 'latest'
+'dnf:zsh' = 'latest'
+
+[tools]
+# Core
+chezmoi = 'latest'
+gh = 'latest'
+jq = 'latest'
+yq = 'latest'
+
+# Search and view
+bat = 'latest'
+difftastic = 'latest'
+dust = 'latest'
+ripgrep = 'latest'
+
+# Shell
+fzf = 'latest'
+zoxide = 'latest'
+
+# Modern CLI
+btop = 'latest'
+delta = 'latest'
+eza = 'latest'
+fd = 'latest'
+gitleaks = 'latest'
+hyperfine = 'latest'
+shellcheck = 'latest'
+shfmt = 'latest'
+xh = 'latest'
+
+# Platforms
+awscli = 'latest'
+buf = 'latest'
+cloudflared = 'latest'
+doppler = 'latest'
+flyctl = 'latest'
+k6 = 'latest'
+stripe = 'latest'
+supabase = 'latest'
+
+# Agents
+claude = 'latest'
+codex = 'latest'
+opencode = 'latest'

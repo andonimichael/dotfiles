@@ -1,36 +1,57 @@
 #!/bin/bash
 #MISE description="Upgrade packages, tools and Claude plugins, then run doctor"
 #MISE raw=true
-set -euo pipefail
+set -Eeuo pipefail
 
 trap 'echo "The update stopped before it finished. Run it again when you are ready." >&2' ERR
 
-cd ~
-
-# Homebrew has no release wait. It lists the upgrades and asks before it starts.
-brew update
-brew upgrade
-
-# When an upgrade replaces Secretive, its running agent stops answering and SSH hangs. A restart drops open approvals, so
-# only an agent that is older than the app gets one.
-agent=/Applications/Secretive.app/Contents/Library/LoginItems/SecretAgent.app/Contents/MacOS/SecretAgent
-if [[ -e "$agent" ]] && process=$(pgrep -o -x -U "$UID" SecretAgent) &&
-    start=$(LC_ALL=C ps -o lstart= -p "$process" | xargs) &&
-    start_time=$(LC_ALL=C date -j -f '%a %b %e %T %Y' "$start" +%s) &&
-    ((start_time < $(stat -f %c "$agent"))) &&
-    ! launchctl kickstart -k "gui/$UID/com.maxgoedjen.Secretive.SecretAgent"; then
-    echo "Secretive's agent could not be restarted, so SSH can hang. Log out and back in to restart it." >&2
-fi
-
-# Global tools move to the newest release that is at least five days old.
-mise upgrade
-
-claude plugin marketplace update
-plugins=$(claude plugin list --json | jq -r '.[] | select(.scope == "user" and .enabled and (.id | endswith("@builtin") | not)) | .id')
-while read -r plugin; do
-    if [[ -n "$plugin" ]]; then
-        claude plugin update --scope user "$plugin" </dev/null
+main() {
+    cd ~
+    if [[ "$OSTYPE" == darwin* ]]; then
+        upgrade_homebrew
+    else
+        upgrade_linux_packages
     fi
-done <<<"$plugins"
 
-mise run doctor
+    # Global tools move to the newest release that is at least five days old.
+    mise upgrade
+    update_claude_plugins
+    mise run doctor
+}
+
+upgrade_homebrew() {
+    local agent process start start_time
+    # Homebrew has no release wait. It lists the upgrades and asks before it starts.
+    brew update
+    brew upgrade
+
+    # When an upgrade replaces Secretive, its running agent stops answering and SSH hangs. A restart drops open approvals,
+    # so only an agent that is older than the app gets one.
+    agent=/Applications/Secretive.app/Contents/Library/LoginItems/SecretAgent.app/Contents/MacOS/SecretAgent
+    if [[ -e "$agent" ]] && process=$(pgrep -o -x -U "$UID" SecretAgent) &&
+        start=$(LC_ALL=C ps -o lstart= -p "$process" | xargs) &&
+        start_time=$(LC_ALL=C date -j -f '%a %b %e %T %Y' "$start" +%s) &&
+        ((start_time < $(stat -f %c "$agent"))) &&
+        ! launchctl kickstart -k "gui/$UID/com.maxgoedjen.Secretive.SecretAgent"; then
+        echo "Secretive's agent could not be restarted, so SSH can hang. Log out and back in to restart it." >&2
+    fi
+}
+
+upgrade_linux_packages() {
+    # This waits five days for a new release, like the tools.
+    mise self-update --yes
+    mise bootstrap packages upgrade
+}
+
+update_claude_plugins() {
+    local plugins plugin
+    claude plugin marketplace update
+    plugins=$(claude plugin list --json | jq -r '.[] | select(.scope == "user" and .enabled and (.id | endswith("@builtin") | not)) | .id')
+    while read -r plugin; do
+        if [[ -n "$plugin" ]]; then
+            claude plugin update --scope user "$plugin" </dev/null
+        fi
+    done <<<"$plugins"
+}
+
+main

@@ -6,12 +6,17 @@ fi
 # Shell
 alias cc='clear'
 alias src='source "$ZDOTDIR/.zshrc"'
-alias ls='ls -aFG'
+if [[ "$OSTYPE" == darwin* ]]; then
+    alias ls='ls -aFG'
+    alias ipaddr='ipconfig getifaddr en0'
+else
+    alias ls='ls -aF --color=auto'
+    alias ipaddr='hostname -I'
+fi
 alias ll='ls -lho'
 alias la='ls -a'
 alias grep='grep --color=auto'
 alias bc='bc -li'
-alias ipaddr='ipconfig getifaddr en0'
 alias todo='grep TODO $(git diff HEAD~ --name-only --relative --diff-filter=d) /dev/null'
 
 # Git status and review

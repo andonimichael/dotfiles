@@ -9,8 +9,8 @@ trusted_config_paths = ['~/code/projects']
 node = 'lts'
 pnpm = 'latest'
 uv = 'latest'
-java = 'temurin-17'
+java = { version = 'temurin-17', os = ['macos'] }
 opentofu = 'latest'
 terraform = 'latest'
-'npm:eas-cli' = 'latest'
-'pipx:python-lsp-server' = { version = 'latest', uvx_args = '--with pylsp-mypy' }
+'npm:eas-cli' = { version = 'latest', os = ['macos'] }
+'pipx:python-lsp-server' = { version = 'latest', os = ['macos'], uvx_args = '--with pylsp-mypy' }
