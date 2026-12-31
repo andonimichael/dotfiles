@@ -91,6 +91,34 @@ removes_worktree() {
         [[ -d ~/code/projects/worktrees/app-worktrees && ! -e ~/code/projects/worktrees/app-worktrees/nested ]]'
 }
 
+opens_project() {
+    # shellcheck disable=SC2016
+    run_in_login_shell '
+        set -e
+        zed() { print -rl -- "$@"; }
+        expected=$(print -rl -- --existing ~/code/projects/shop ~/code/projects/worktrees/shop-worktrees)
+        git init -q ~/code/projects/shop
+        [[ "$(zd shop)" == "$expected" ]]
+        [[ -d ~/code/projects/worktrees/shop-worktrees ]]
+        cd ~/code/projects/shop
+        git commit -q --allow-empty -m Start
+        git worktree add -q ~/code/projects/worktrees/shop-worktrees/topic
+        cd ~/code/projects/worktrees/shop-worktrees/topic
+        [[ "$(zd .)" == "$expected" ]]
+        if zd sho || zd topic || zd shop extra; then echo "zd took a wrong name."; exit 1; fi
+        git init -q ~/code/projects/clients/shop
+        fzf() { grep -x "$choice"; }
+        for choice in ~/code/projects/shop ~/code/projects/clients/shop; do
+            [[ "$(zd shop | sed -n 2p)" == "$choice" ]]
+            [[ "$(zd | sed -n 2p)" == "$choice" ]]
+        done
+        fzf() { return 130; }
+        if zd; then echo "zd ignored a cancelled choice."; exit 1; fi
+        git init -q ~/code/reference/other
+        cd ~/code/reference/other
+        if zd .; then echo "zd opened an untrusted project."; exit 1; fi'
+}
+
 # ec2-set-up sends the script the same way.
 bash -s <~/dotfiles/install-linux.sh
 second_run=$(bash ~/dotfiles/install-linux.sh)
@@ -110,6 +138,7 @@ check 'The old file is in the backup' has_backup
 check 'SSH uses the forwarded agent and trusts GitHub' uses_forwarded_agent
 check 'Only main can be pushed to main' protects_main
 check 'Worktrees can be created and removed' removes_worktree
+check 'Projects open with their worktrees' opens_project
 
 report=$(run_in_login_shell 'mise run doctor' 2>&1)
 echo "$report"

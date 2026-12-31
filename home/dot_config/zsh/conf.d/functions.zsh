@@ -120,6 +120,25 @@ gwo() {
     cd "$worktree"
 }
 
+zd() {
+    if (($# > 1)); then
+        print -u2 'Usage: zd [project]'
+        return 1
+    fi
+
+    local name=$1 main_checkout repository_worktrees
+    if [[ "$name" == . ]]; then
+        main_checkout=$(_find_main_checkout) || return
+    else
+        main_checkout=$(_pick_main_checkout "$name") || return
+    fi
+    repository_worktrees=$(_get_repository_worktrees "$main_checkout") || return
+
+    # Zed cannot watch a folder that does not exist yet.
+    mkdir -p "$repository_worktrees" || return
+    zed --existing "$main_checkout" "$repository_worktrees"
+}
+
 gwrm() {
     local main_checkout worktree repository_worktrees personal_files
     main_checkout=$(_find_main_checkout) || return
@@ -161,6 +180,33 @@ _find_main_checkout() {
     fi
 
     print -r -- "${git_directory:h}"
+}
+
+_pick_main_checkout() {
+    local name=$1 checkouts
+    checkouts=$(_list_main_checkouts)
+    local -a matches=(${(f)checkouts})
+    if [[ -n "$name" ]]; then
+        matches=(${(M)matches:#*/"$name"})
+    fi
+
+    if (($#matches == 0)); then
+        print -ru2 -- "There is no project${name:+ named $name} in ~/code/projects."
+        return 1
+    fi
+
+    if [[ -n "$name" ]] && (($#matches == 1)); then
+        print -r -- "$matches[1]"
+        return
+    fi
+
+    fzf <<<"${(F)matches}"
+}
+
+_list_main_checkouts() {
+    local projects=~/code/projects
+    # One unreadable folder must not hide the projects that find can reach.
+    find "${projects:A}" -path "${projects:A}/worktrees" -prune -o -type d -exec test -d '{}/.git' \; -print -prune 2>/dev/null
 }
 
 _get_worktree_path() {
