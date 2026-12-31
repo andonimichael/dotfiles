@@ -1,7 +1,10 @@
 #!/bin/bash
 # A fork changes this line.
 repository=${DOTFILES_REPOSITORY:-andonimichael/dotfiles}
+# These come from SHASUMS256.txt in the mise release, so change all three together. CI pins the version too.
 mise_version=v2026.12.12
+mise_checksum_x64=cc98a038f7c1cc65842e94f2f6640c030f992482163f50cdb86f38232b6a7a7b
+mise_checksum_arm64=5e5eaeefa5d7fcb82194ebda95259fc10829c945f734cf96b15b452f7f409266
 
 set -euo pipefail
 
@@ -136,10 +139,20 @@ install_mise() {
         return
     fi
 
-    local installer
-    installer=$(curl -fsSL https://mise.run)
-    # The installer compares the download with the checksum of this release.
-    MISE_VERSION=$mise_version MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh -c "$installer"
+    local architecture checksum
+    case "$(uname -m)" in
+    x86_64) architecture=x64 checksum=$mise_checksum_x64 ;;
+    aarch64) architecture=arm64 checksum=$mise_checksum_arm64 ;;
+    *) fail 'This setup needs a server with an x86-64 or ARM64 processor.' ;;
+    esac
+
+    local download="$temporary_folder/mise"
+    curl -fsSL -o "$download" "https://github.com/jdx/mise/releases/download/$mise_version/mise-$mise_version-linux-$architecture"
+    if ! sha256sum --check --status <<<"$checksum  $download"; then
+        fail 'The mise download does not match its checksum, so it was not installed.'
+    fi
+    install -D -m 755 "$download" ~/.local/bin/mise
+    echo "mise ${mise_version#v} is installed."
 }
 
 find_repository() {

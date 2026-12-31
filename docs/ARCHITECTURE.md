@@ -108,9 +108,10 @@ apps, services or backups. The two operating systems supported are Ubuntu 26.04 
 ### Setting Up a Server
 
 [`install-linux.sh`](../install-linux.sh) installs Git and mise, clones this repository and applies it. It is separate
-from the Mac script, because each has to work alone as one file and most steps differ. It asks nothing when it gets your
-details from outside. Files that an apply would replace are first copied to `~/dotfiles-backup-<date>`. A rerun updates
-a clone without changes of its own. On a new Ubuntu server, the script waits until apt is free.
+from the Mac script, because each has to work alone as one file and most steps differ. It holds the version and
+checksums of mise, so a changed download stops the setup. It asks nothing when it gets your details from outside. Files
+that an apply would replace are first copied to `~/dotfiles-backup-<date>`. A rerun updates a clone without changes of
+its own. On a new Ubuntu server, the script waits until apt is free.
 
 [`ec2-set-up`](../home/dot_local/bin/executable_ec2-set-up) runs it from the Mac. It adds your key with
 [`ec2-add-key`](#keys-on-servers), then sends the script and the details that chezmoi saved. The user has your Mac
