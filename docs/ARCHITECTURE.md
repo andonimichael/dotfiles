@@ -3,7 +3,7 @@
 This repository turns a fresh Mac or Linux server into a working machine and keeps it in step afterwards. This document
 explains how it works and why. The [README](../README.md) shows how to set it up, use it and make it yours.
 
-"I" is the owner of this repository and "you" is anyone who runs it. Where a choice is only my taste, the text says so.
+"You" is anyone who runs this setup. Where a choice is only a matter of taste, the text says so.
 
 ## Contents
 
@@ -29,18 +29,18 @@ explains how it works and why. The [README](../README.md) shows how to set it up
 beside them. On a Mac, Homebrew installs packages and apps and mise installs language runtimes. On a [Linux
 server](#linux-servers), mise installs both. Everything else is configuration for those tools.
 
-I chose chezmoi because it is the most widely used tool made for dotfiles. Templates, setup scripts and prompts are
-built in, so the repository needs no glue code of its own.
+chezmoi is the most widely used tool made for dotfiles. Templates, setup scripts and prompts are built in, so the
+repository needs no glue code of its own.
 
 ### Three Layers
 
 Each setting belongs to one layer, so it has one home.
 
-| Layer    | Holds                                                                     | Lives in                                                   |
-| -------- | ------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Machine  | Shell, Git, packages, runtimes, editors, macOS settings and services      | This repository                                            |
-| Personal | How agents work with me, and the standards that all my repositories share | This repository, in [`agents/`](../home/dot_config/agents) |
-| Project  | Exact tool versions, checks and rules that only one project needs         | Each project. Its settings win over the ones here          |
+| Layer    | Holds                                                                          | Lives in                                                   |
+| -------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Machine  | Shell, Git, packages, runtimes, editors, macOS settings and services           | This repository                                            |
+| Personal | How agents work with their user, and the standards that all repositories share | This repository, in [`agents/`](../home/dot_config/agents) |
+| Project  | Exact tool versions, checks and rules that only one project needs              | Each project. Its settings win over the ones here          |
 
 ### Principles
 
@@ -269,7 +269,7 @@ Most entries explain themselves. These do not.
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | git-delta and difftastic                 | delta makes every diff readable. difftastic compares syntax instead of lines, which helps when reviewing agent changes  |
 | colima and container                     | colima provides the Docker API and Compose that tools such as Supabase need. Apple's `container` runs single containers |
-| mactex-no-gui                            | The full TeX Live without the Mac apps, because I edit LaTeX in VS Code                                                 |
+| mactex-no-gui                            | The full TeX Live without the Mac apps, because LaTeX is edited in VS Code                                              |
 | typst                                    | A modern alternative to LaTeX for new documents                                                                         |
 | tailscale-app                            | The formula would run as root from a folder that every program of the user can change. The app avoids that              |
 | asimov                                   | Keeps build folders out of [backups](#backups)                                                                          |
@@ -318,15 +318,15 @@ with known security problems.
 ### Trust
 
 A `mise.toml` can run commands as soon as you enter its folder, so mise does not load one that could until you trust it.
-A file that only lists tool versions loads without trust. The global config trusts `~/code/projects`, which holds only
-my own work. Other people's code goes in `~/code/reference` and stays untrusted. Read a config there before you run
-`mise trust` or `mise install`, because both trust the folder. Zed and VS Code follow the [same
+A file that only lists tool versions loads without trust. The global config trusts `~/code/projects`, which is meant
+only for your own work. Other people's code goes in `~/code/reference` and stays untrusted. Read a config there before
+you run `mise trust` or `mise install`, because both trust the folder. Zed and VS Code follow the [same
 boundary](#trusted-folders).
 
 ## Shell
 
 The shell is zsh without a framework. Agents and scripts expect a POSIX-style shell, which rules out fish and Nushell. A
-few small files and one plugin from Homebrew do what I need from a framework. It suggests commands from the history.
+few small files and one plugin from Homebrew replace the framework. The plugin suggests commands from the history.
 Commands get no colors as you type, because a color should mean that something needs attention.
 
 [`~/.zshenv`](../home/dot_zshenv) points zsh at `~/.config/zsh`. The files in [`conf.d/`](../home/dot_config/zsh/conf.d)
@@ -405,7 +405,7 @@ stranger's branch run code as soon as it is checked out. These rules are setting
 
 ```
 ~/code/
-├── projects/                    my work, trusted
+├── projects/                    your work, trusted
 │   ├── personal/my-app/         main checkout, always on main
 │   ├── professional/store/
 │   ├── <product>/               a product with several repositories
@@ -416,12 +416,12 @@ stranger's branch run code as soon as it is checked out. These rules are setting
 ```
 
 Folders follow purpose and not the owner on GitHub. Git already picks the account from the address of the repository, so
-a change of owner moves nothing. A fork starts in `reference` and moves to `projects` when I work on it.
+a change of owner moves nothing. A fork starts in `reference` and moves to `projects` when you work on it.
 
 ### Worktrees
 
 A worktree is a second checkout of the same repository. Each task gets its own worktree and branch, so several agents
-can work at once and none of them touches the checkout I am reviewing.
+can work at once and none of them touches the checkout under review.
 
 They live in `~/code/projects/worktrees/<repository>/<name>`.
 
@@ -524,15 +524,15 @@ use one name and email.
 ### Sign-In
 
 The AWS CLI signs in through IAM Identity Center in the browser, so no long-lived key is stored. All profiles of an
-organization share one sign-in, and the CLI renews it until the session ends. Each organization sets that length. I use
-12 hours, because the CLI keeps the sign-in unencrypted on disk.
+organization share one sign-in, and the CLI renews it until the session ends. Each organization sets that length.
+A limit of 12 hours works well, because the CLI keeps the sign-in unencrypted on disk.
 
 [`aws-profiles`](../home/dot_config/mise/tasks/executable_aws-profiles) writes the profiles, because AWS offers no command
 that does it for every account. They are named `<organization>-<account>-<role>`, and an account named after its
 organization is left out, as in `store-admin`. The list of organizations stays outside this repository. The task
 leaves profiles with other names alone, and only names the ones you lost access to.
 
-I left out Granted, which by default puts keys in the shell environment.
+Granted is not used, because it puts keys in the shell environment by default.
 
 There is no default profile, so a command without one fails instead of reaching the wrong account. Agents use a role
 named `ViewOnly`. AWS's broader `ReadOnlyAccess` policy also allows reading parameters, which often hold secrets.
@@ -568,7 +568,7 @@ server with an old name needs the command again.
 
 [Zed](../home/dot_config/zed/settings.json) is the main editor.
 [VS Code](<../home/private_Library/private_Application Support/private_Code/User/settings.json>) follows the same
-settings where it has them, with the JetBrains keys as the base in both. Fonts, themes and keys are my taste.
+settings where it has them, with the JetBrains keys as the base in both. Fonts, themes and keys are a matter of taste.
 
 Two settings need an explanation. Zed cannot leave a folder out of search without hiding it everywhere, so it hides only
 `.claude/worktrees/`, while VS Code leaves out more folders. In the terminals of both editors, `shift-enter` sends the
@@ -633,8 +633,8 @@ they need none.
 [`WORKFLOW.md`](../home/dot_config/agents/WORKFLOW.md) takes a change from an idea to `main`. Agents read it only when
 they need it, which keeps every other session shorter.
 
-By default agents leave staging and commits to me. I stage what I have read, so the staged files show how far my review
-is. This is a strong default and not a hard rule, because an agent may commit when I ask.
+By default agents leave staging and commits to the user. Staging a file marks it as read, so the staged files show how
+far a review is. This is a strong default and not a hard rule, because an agent may commit when asked.
 
 ### Claude Code
 
@@ -678,7 +678,7 @@ ask before commits and downloads.
 
 Skills live in [`agents/skills/`](../home/dot_config/agents/skills) and are linked for Claude and OpenCode in one place
 and for Codex and Antigravity in another. The links point to the folder and not the file, because Codex skips a linked
-`SKILL.md`. The only skill is `commit-message`. I add one only when I keep making the same request.
+`SKILL.md`. The only skill is `commit-message`. A new one is worth adding only for a request that keeps coming back.
 
 ## macOS, Services and Backups
 

@@ -3,7 +3,7 @@
 [![CI](https://github.com/andonimichael/dotfiles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/andonimichael/dotfiles/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-This repository sets up my Mac and my Linux dev servers, and keeps every machine in step.
+This repository sets up Mac and Linux dev servers, and keeps every machine in step.
 [chezmoi](https://www.chezmoi.io) applies the files in `home/` to the home directory.
 [How it works and why](docs/ARCHITECTURE.md) is a separate document.
 
@@ -228,10 +228,10 @@ pull requests in andonimichael's repository, and `gwrm` looks for yours there.
 | `home/dot_config/homebrew/Brewfile`                            | The packages and apps you want                                                                              |
 | `home/dot_config/mise/conf.d/linux.toml`                       | The packages and tools you want on a server                                                                 |
 | `home/dot_config/code/extensions.txt`                          | Your VS Code extensions. Zed's are in `home/dot_config/zed/settings.json`                                   |
-| `home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh` | The macOS settings, which are all my own taste                                                              |
+| `home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh` | The macOS settings, which are a matter of taste                                                             |
 | `home/.chezmoiscripts/run_onchange_after_60-services.sh.tmpl`  | The databases that start at login. `doctor` and `svc` name them too                                         |
 | `home/dot_config/agents/`                                      | How agents work with you, and the standards they follow                                                     |
-| `home/dot_claude/settings.json`                                | The plugins. arxitect updates itself from my GitHub account, and the agent instructions use its reviewers   |
+| `home/dot_claude/settings.json`                                | The plugins. arxitect updates itself from its own repository, and the agent instructions use its reviewers  |
 
 **Folders:** this repository works from any folder, but everything else expects your code in `~/code`. To use other
 folders, change every path that this finds:
@@ -243,8 +243,8 @@ git grep -nE '~/code|\$HOME/code|find projects' -- home README.md AGENTS.md docs
 **Rex:** without it, remove its cask from the Brewfile, its `SessionStart` hook from Claude's settings and its lines
 from the macOS settings. `rexw` and `rexc` then have nothing to open.
 
-At the end, `git grep -i andoni` shows what still names me. Only this section, the arxitect plugin and the license
-should be left. The license has to keep my name, and you can add yours.
+At the end, `git grep -i andoni` shows what still names the original owner. Only this section, the arxitect
+plugin and the license should be left. The license has to keep that name, and you can add yours.
 
 ## Contributing
 
