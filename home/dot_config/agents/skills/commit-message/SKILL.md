@@ -1,7 +1,6 @@
 ---
 name: commit-message
 description: Write commit messages in the house style and split work into self-contained commits. Use when asked to write, suggest or improve a commit message, or to plan the commits for staged files, uncommitted changes or a set of work.
-allowed-tools: Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git show *)
 ---
 
 # Commit Message
