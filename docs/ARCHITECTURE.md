@@ -447,11 +447,11 @@ hides that folder. Zed only creates worktrees inside or beside a repository, so 
 | Command                      | Does                                                                            |
 | ---------------------------- | ------------------------------------------------------------------------------- |
 | `gwa <name>`                 | Moves into the worktree, and creates it first if needed                         |
-| `claudew <name>`             | The same, then starts Claude                                                    |
 | `rexw <name>`, `rexc <name>` | Open the worktree in a new session of the Rex terminal, without and with Claude |
 | `gwo <name>`, `gwo main`     | Moves into a worktree that exists, or into the main checkout                    |
 | `gwo`                        | Picks one of them from a list                                                   |
 | `gwrm <name>`                | Removes the worktree, then its branch once the pull request is merged           |
+| `claudew`                    | Starts Claude in the main checkout with access to all its worktrees             |
 | `zd <project>`, `zd .`       | Opens a project and its worktrees together in Zed                               |
 | `zd`                         | Picks the project from a list                                                   |
 
@@ -464,6 +464,11 @@ tools in one.
 A new branch tracks `origin/main`, so `git status` counts its commits ahead of `main`, `git pull` rebases onto `main`
 and `git diff @{upstream}` shows the whole change. A push still goes to a branch with its own name, because of
 [`push.default`](#git-settings).
+
+`claudew` keeps one conversation going across worktrees, while plain `claude` stays in the current folder. It passes its
+arguments on, so `claudew --continue` resumes the last conversation of the main checkout. Claude forgets the added
+folder when it resumes, so plain `claude --continue` would lose access. Claude does not load the `CLAUDE.md` of a
+worktree in this mode.
 
 `gwa` stops in these cases.
 

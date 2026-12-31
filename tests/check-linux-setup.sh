@@ -119,6 +119,30 @@ opens_project() {
         if zd .; then echo "zd opened an untrusted project."; exit 1; fi'
 }
 
+starts_claude() {
+    # shellcheck disable=SC2016
+    run_in_login_shell '
+        set -e
+        claude() { print -rl -- "$PWD" "$@"; }
+        git init -q ~/code/projects/library
+        cd ~/code/projects/library
+        git commit -q --allow-empty -m Start
+        worktrees=~/code/projects/worktrees/library-worktrees
+        expected=$(print -rl -- "$PWD" --continue "two words" --add-dir "$worktrees")
+        [[ "$(claudew --continue "two words")" == "$expected" ]]
+        [[ -d "$worktrees" ]]
+        git worktree add -q "$worktrees/topic"
+        cd "$worktrees/topic"
+        [[ "$(claudew --continue "two words")" == "$expected" ]]
+        claudew >/dev/null
+        [[ "$PWD" == "$worktrees/topic" ]]
+        claude() { return 7; }
+        if claudew; then echo "claudew hid a failure."; exit 1; fi
+        git init -q ~/code/reference/library
+        cd ~/code/reference/library
+        if claudew; then echo "claudew opened an untrusted project."; exit 1; fi'
+}
+
 # ec2-set-up sends the script the same way.
 bash -s <~/dotfiles/install-linux.sh
 second_run=$(bash ~/dotfiles/install-linux.sh)
@@ -139,6 +163,7 @@ check 'SSH uses the forwarded agent and trusts GitHub' uses_forwarded_agent
 check 'Only main can be pushed to main' protects_main
 check 'Worktrees can be created and removed' removes_worktree
 check 'Projects open with their worktrees' opens_project
+check 'Claude starts with access to the worktrees' starts_claude
 
 report=$(run_in_login_shell 'mise run doctor' 2>&1)
 echo "$report"

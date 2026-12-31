@@ -17,10 +17,10 @@ Worktrees live in `~/code/projects/worktrees/<repository>-worktrees/<topic>`. Th
 | Command                        | Does                                                                   |
 | ------------------------------ | ---------------------------------------------------------------------- |
 | `gwa <topic>`                  | Creates the worktree if needed, installs the project and moves into it |
-| `claudew <topic>`              | Does the same, then starts Claude                                      |
 | `rexw <topic>`, `rexc <topic>` | Open the worktree in a new Rex session, without and with Claude        |
 | `gwo <topic>`, `gwo main`      | Moves into a worktree that exists, or into the main checkout           |
 | `gwo`                          | Picks one of them from a list                                          |
+| `claudew`                      | Starts Claude in the main checkout with access to all its worktrees    |
 | `zd <project>`, `zd .`         | Opens a project and its worktrees together in Zed                      |
 | `zd`                           | Picks the project from a list                                          |
 | `gwl`, `gwp`                   | List worktrees and clean up after deleted ones                         |
