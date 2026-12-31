@@ -121,7 +121,7 @@ gwo() {
 }
 
 gwrm() {
-    local main_checkout worktree personal_files
+    local main_checkout worktree repository_worktrees personal_files
     main_checkout=$(_find_main_checkout) || return
     worktree=$(_get_worktree_path "$main_checkout" "$1") || return
 
@@ -144,7 +144,8 @@ gwrm() {
         if [[ ! -d "$PWD" ]]; then
             cd "$main_checkout"
         fi
-        _remove_empty_parents "$worktree"
+        repository_worktrees=$(_get_repository_worktrees "$main_checkout") || return
+        _remove_empty_parents "$repository_worktrees" "$worktree"
     fi
 
     _delete_merged_branch "$USERNAME/$1"
@@ -180,15 +181,8 @@ _get_worktree_path() {
         return 1
     fi
 
-    # Every worktree lands in this trusted folder, so it only takes repositories that are already trusted.
-    local projects=~/code/projects
-    projects=${projects:A}
-    if [[ "$main_checkout" != "$projects"/* ]]; then
-        print -ru2 -- "$main_checkout is outside $projects. If you trust it, move it there to use worktrees."
-        return 1
-    fi
-
-    local repository_worktrees="$projects/worktrees/${main_checkout:t}"
+    local repository_worktrees
+    repository_worktrees=$(_get_repository_worktrees "$main_checkout") || return
     local worktree="$repository_worktrees/$name"
     if [[ -e "$worktree/.git" ]] && ! _is_worktree_of "$main_checkout" "$worktree"; then
         print -ru2 -- "$worktree does not belong to $main_checkout. Choose another name, or run git worktree repair if you moved the repository."
@@ -205,6 +199,19 @@ _get_worktree_path() {
     done
 
     print -r -- "$worktree"
+}
+
+_get_repository_worktrees() {
+    local main_checkout=$1 projects=~/code/projects
+    projects=${projects:A}
+    # Every worktree lands in this trusted folder, so it only takes repositories that are already trusted.
+    if [[ "$main_checkout" != "$projects"/* ]]; then
+        print -ru2 -- "$main_checkout is outside $projects. If you trust it, move it there to use worktrees."
+        return 1
+    fi
+
+    # Editors show only the last folder name, so it has to differ from the main checkout.
+    print -r -- "$projects/worktrees/${main_checkout:t}-worktrees"
 }
 
 _is_worktree_of() {
@@ -244,11 +251,14 @@ _create_worktree() {
 }
 
 _remove_empty_parents() {
-    local worktree=$1
-    local worktrees=~/code/projects/worktrees
-    local parents=${${worktree#"${worktrees:A}/"}:h}
-    # rmdir stops at the first folder that still holds something.
-    (cd -q "$worktrees" && rmdir -p "$parents") 2>/dev/null
+    local repository_worktrees=$1 worktree=$2
+    local parents=${${worktree#"$repository_worktrees/"}:h}
+    if [[ "$parents" == . ]]; then
+        return
+    fi
+
+    # rmdir stops at the first folder that still holds something. The repository's own folder stays for open editors.
+    (cd -q "$repository_worktrees" && rmdir -p "$parents") 2>/dev/null
 }
 
 _write_port_offset() {
