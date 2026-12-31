@@ -310,9 +310,10 @@ work outside projects.
 | VS Code extensions | `extensions.autoUpdateDelay` | [`settings.json`](<../home/private_Library/private_Application Support/private_Code/User/settings.json>), in hours                                          |
 | prek hooks         | `cooldown_days`              | Each project's `prek.toml`                                                                                                                                  |
 
-Claude plugins and Homebrew packages do not wait, because neither tool has such a setting. The plugins and many
-apps also update themselves. I accept that gap, and the [weekly check](#keeping-a-mac-healthy)
-reports Homebrew updates with known security problems.
+VS Code extensions wait only when they update by themselves, so a first install takes the newest release. Claude plugins
+and Homebrew packages never wait, because neither tool has such a setting. The plugins and many apps also update
+themselves. This gap is accepted, and the [weekly check](#keeping-a-mac-healthy) reports Homebrew updates
+with known security problems.
 
 ### Trust
 
