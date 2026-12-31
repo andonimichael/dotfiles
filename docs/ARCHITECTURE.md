@@ -452,6 +452,8 @@ hides that folder. Zed only creates worktrees inside or beside a repository, so 
 | `gwo <name>`, `gwo main`     | Moves into a worktree that exists, or into the main checkout                    |
 | `gwo`                        | Picks one of them from a list                                                   |
 | `gwrm <name>`                | Removes the worktree, then its branch once the pull request is merged           |
+| `zd <project>`, `zd .`       | Opens a project and its worktrees together in Zed                               |
+| `zd`                         | Picks the project from a list                                                   |
 
 `gwa` reuses the branch `<username>/<name>` if it exists here or on GitHub, and otherwise starts it from a fresh
 `origin/main`. It then installs the project's mise tools and runs its `install` task, or pnpm and uv if it has none.
@@ -577,6 +579,16 @@ settings where it has them, with the JetBrains keys as the base in both. Fonts, 
 Two settings need an explanation. Zed cannot leave a folder out of search without hiding it everywhere, so it hides only
 `.claude/worktrees/`, while VS Code leaves out more folders. In the terminals of both editors, `shift-enter` sends the
 keys that start a new line in Claude.
+
+### Worktrees in Zed
+
+Zed's own worktree picker replaces the whole project, including its terminals. `zd` opens the main checkout and the
+folder of its worktrees as one project instead. New worktrees appear there by themselves, and the terminals keep
+running. If the main checkout is already open, `zd` moves to that window and adds the worktrees to it. Otherwise the
+project joins the sidebar of the current window. Two repositories with the same name share a worktrees folder, so Zed
+would open them as one project.
+
+Zed shows the Git status of a worktree with a slash in its name only after you open one of its files.
 
 ### Formatting
 
