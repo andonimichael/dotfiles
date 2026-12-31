@@ -4,7 +4,8 @@
         "bindings": {
             "cmd-alt-1": "pane::JoinIntoNext",
             "cmd-alt-2": "pane::SplitRight",
-            "shift-cmd-d": "git::Diff"
+            "shift-cmd-d": "git::Diff",
+            "ctrl-cmd-w": "git::SelectRepo"
         }
     },
     {
