@@ -588,7 +588,8 @@ running. If the main checkout is already open, `zd` moves to that window and add
 project joins the sidebar of the current window. Two repositories with the same name share a worktrees folder, so Zed
 would open them as one project.
 
-Zed shows the Git status of a worktree with a slash in its name only after you open one of its files.
+`ctrl-cmd-w` normally opens that picker. Here it chooses the repository that the Git panel shows. Zed shows the Git
+status of a worktree with a slash in its name only after you open one of its files.
 
 ### Formatting
 
