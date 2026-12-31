@@ -115,7 +115,8 @@ its own. On a new Ubuntu server, the script waits until apt is free.
 
 [`ec2-set-up`](../home/dot_local/bin/executable_ec2-set-up) runs it from the Mac. It adds your key with
 [`ec2-add-key`](#keys-on-servers), then sends the script and the details that chezmoi saved. The user has your Mac
-username, because [worktree branches](#worktree-commands) start with it.
+username, because [worktree branches](#worktree-commands) start with it. The server clones the repository that your Mac
+uses, so a Mac set up from a fork on GitHub gives its servers the fork.
 
 ### Keys on a Dev Server
 

@@ -41,17 +41,29 @@ install_dotfiles() {
 }
 
 print_answers() {
-    local name email github_account
+    local name email github_account repository
     name=$(chezmoi execute-template '{{ .name }}' </dev/null) || return
     email=$(chezmoi execute-template '{{ .email }}' </dev/null) || return
     github_account=$(chezmoi execute-template '{{ .githubAccount }}' </dev/null) || return
     if [[ -z "$name" || -z "$email" || -z "$github_account" ]]; then
         fail 'chezmoi does not know your details. Run chezmoi init --prompt first.'
     fi
+    repository=${DOTFILES_REPOSITORY:-$(read_repository)}
     printf 'export DOTFILES_NAME=%q DOTFILES_EMAIL=%q DOTFILES_GITHUB_ACCOUNT=%q\n' "$name" "$email" "$github_account"
-    if [[ -n "${DOTFILES_REPOSITORY:-}" ]]; then
-        printf 'export DOTFILES_REPOSITORY=%q\n' "$DOTFILES_REPOSITORY"
+    if [[ -n "$repository" ]]; then
+        printf 'export DOTFILES_REPOSITORY=%q\n' "$repository"
+    else
+        echo 'Your dotfiles have no GitHub address, so the server uses the repository that install-linux.sh names.' >&2
     fi
+}
+
+# The install script of a fork can still name the original repository.
+read_repository() {
+    local checkout origin
+    checkout=$(chezmoi execute-template '{{ .chezmoi.workingTree }}' </dev/null) || return
+    origin=$(git -C "$checkout" config remote.origin.url) || return 0
+    sed -nE -e 's#(\.git)?/?$##' \
+        -e 's#^(https://([^/@]*@)?github\.com/|(ssh://)?git@github(\.com|-[A-Za-z0-9-]+)[:/])([A-Za-z0-9_-]+/[A-Za-z0-9._-]+)$#\5#p' <<<"$origin"
 }
 
 # Only the full name gets this, because another account can have a server with the same short name.

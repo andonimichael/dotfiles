@@ -209,8 +209,8 @@ Every Monday, a notification says when Homebrew has updates. `mise run check-pac
 
 ## Make It Yours
 
-Fork this repository, then change what belongs to me. Your name, email and GitHub account are not in it, because
-the setup asks for them.
+To use this setup as it is, on any machine and with any GitHub account, a plain clone is enough. To change it, fork this
+repository, then change what belongs to you.
 
 Both install scripts clone the repository in the `repository` variable on their first lines, so change it to your
 fork. To try a fork without a change, set `DOTFILES_REPOSITORY=<your account>/dotfiles` before the command.
