@@ -143,6 +143,26 @@ starts_claude() {
         if claudew; then echo "claudew opened an untrusted project."; exit 1; fi'
 }
 
+opens_rex_session() {
+    # shellcheck disable=SC2016
+    run_in_login_shell '
+        set -e
+        rex() { print -rl -- "$@"; }
+        git init -q ~/code/projects/museum
+        cd ~/code/projects/museum
+        git commit -q --allow-empty -m Start
+        worktree=~/code/projects/worktrees/museum-worktrees/topic
+        git worktree add -q "$worktree"
+        expected=$(print -rl -- new museum/topic --cwd "$worktree" --interactive -- claude)
+        [[ "$(rexw topic)" == "$expected" ]]
+        [[ "$(rexw topic --continue | tail -n 1)" == --continue ]]
+        [[ "$PWD" == ~/code/projects/museum ]]
+        if rexw || rexw main; then echo "rexw took a wrong name."; exit 1; fi
+        git worktree add -q ~/code/projects/worktrees/museum-worktrees/broken
+        mise() { return 1; }
+        if rexw broken; then echo "rexw ignored a failed install."; exit 1; fi'
+}
+
 # ec2-set-up sends the script the same way.
 bash -s <~/dotfiles/install-linux.sh
 second_run=$(bash ~/dotfiles/install-linux.sh)
@@ -164,6 +184,7 @@ check 'Only main can be pushed to main' protects_main
 check 'Worktrees can be created and removed' removes_worktree
 check 'Projects open with their worktrees' opens_project
 check 'Claude starts with access to the worktrees' starts_claude
+check 'Rex opens a worktree with Claude' opens_rex_session
 
 report=$(run_in_login_shell 'mise run doctor' 2>&1)
 echo "$report"
