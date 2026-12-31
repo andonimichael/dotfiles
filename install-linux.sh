@@ -168,6 +168,8 @@ find_repository() {
     fi
     local origin
     origin=$(git -C "$repository_folder" config remote.origin.url) || origin='an unknown repository'
+    # The address can hold a token.
+    origin=$(sed -E 's#^(https?://)[^/]*@#\1#' <<<"$origin")
     echo "The setup uses $repository_folder, a clone of $origin."
 }
 
