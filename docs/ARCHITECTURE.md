@@ -394,13 +394,11 @@ gets the rule, and a missing one is noticed.
 ### Landing Changes
 
 Every change reaches `main` through a pull request. [`WORKFLOW.md`](../home/dot_config/agents/WORKFLOW.md#landing) has
-the steps. My own changes land by rebase. A contribution whose commits do not stand alone is squashed into one instead.
-Merge commits are turned off.
+the steps. Merge commits are turned off, and commits are not signed.
 
-In my public repositories, GitHub requires a pull request, passing checks and linear history, and blocks force pushes.
-Those rules apply to me too. Everyone else also needs my approval. Private repositories follow the same steps by habit,
-because GitHub's free plan does not enforce rules there. These are settings on GitHub, so this repository does not apply
-them. Commits are not signed.
+For this repository, GitHub requires passing checks and linear history on `main`, and blocks force pushes. Only
+collaborators can open pull requests, because [linked files](#links-and-copies) and [trusted folders](#trust) let a
+stranger's branch run code as soon as it is checked out. These rules are settings on GitHub, so a fork needs its own.
 
 ## Code Folders and Worktrees
 
@@ -625,8 +623,8 @@ same preferences hold a secret, so never export them as a whole.
 [`AGENTS.md`](../home/dot_config/agents/AGENTS.md) holds the rules that every agent follows in every repository. It
 covers how to communicate, when to ask, what needs approval, how to use Git, and standards for code, Python, TypeScript
 and tests. One file replaces a copy in each repository, because copies drift apart. A repository's own instructions add
-to it and win when they conflict. My public repositories repeat the shared rules, so that contributors can read them
-too.
+to it and win when they conflict. Public repositories that take contributions repeat the shared rules, so that
+contributors can read them too.
 
 Claude, Codex and Gemini each get a link to the file. Antigravity reads Gemini's link and OpenCode reads Claude's, so
 they need none.

@@ -216,8 +216,8 @@ repository, then change what belongs to you.
 Both install scripts clone the repository in the `repository` variable on their first lines, so change it to your
 fork. To try a fork without a change, set `DOTFILES_REPOSITORY=<your account>/dotfiles` before the command.
 
-After you clone your fork, run `gh repo set-default <your account>/dotfiles` in it. Otherwise `gh` opens pull
-requests in my repository, and `gwrm` looks for yours there.
+After you clone your fork, run `gh repo set-default <your account>/dotfiles` in it. Otherwise `gh` tries to open
+pull requests in andonimichael's repository, and `gwrm` looks for yours there.
 
 | File                                                           | What to change                                                                                              |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -248,16 +248,14 @@ should be left. The license has to keep my name, and you can add yours.
 
 ## Contributing
 
-Install [mise](https://mise.jdx.dev), then set up the tools and the git hooks:
+Pull requests are closed to outside contributors. Please open an issue for problems and ideas.
+
+To work on a clone, install [mise](https://mise.jdx.dev), then set up the tools and the git hooks:
 
 ```sh
 mise install
 mise exec -- prek install
 ```
-
-1. Create a branch from `main`.
-2. Make small commits that each do one thing. Start each subject with one lowercase tag, such as `[zsh]`.
-3. Open a pull request and merge it by rebase once CI passes.
 
 ### Testing
 
