@@ -92,11 +92,11 @@ claudew() {
 }
 
 rexw() {
-    _open_rex_session "$1"
-}
-
-rexc() {
-    _open_rex_session "$1" --interactive -- claude
+    local name=$1 main_checkout worktree
+    main_checkout=$(_find_main_checkout) || return
+    worktree=$(gwa "$name" >&2 && print -r -- "$PWD") || return
+    # mise only loads the tools of a project in an interactive shell.
+    rex new "${main_checkout:t}/$name" --cwd "$worktree" --interactive -- claude "${@:2}"
 }
 
 gwo() {
@@ -394,13 +394,6 @@ _install_project() {
     if [[ -e uv.lock ]]; then
         mise exec -- uv sync || return
     fi
-}
-
-_open_rex_session() {
-    local name=$1 main_checkout worktree
-    main_checkout=$(_find_main_checkout) || return
-    worktree=$(gwa "$name" >&2 && print -r -- "$PWD") || return
-    rex new "${main_checkout:t}/$name" --cwd "$worktree" "${@:2}"
 }
 
 _delete_merged_branch() {

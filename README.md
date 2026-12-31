@@ -241,7 +241,7 @@ git grep -nE '~/code|\$HOME/code|find projects' -- home README.md AGENTS.md docs
 ```
 
 **Rex:** without it, remove its cask from the Brewfile, its `SessionStart` hook from Claude's settings and its lines
-from the macOS settings. `rexw` and `rexc` then have nothing to open.
+from the macOS settings. `rexw` then has nothing to open.
 
 At the end, `git grep -i andoni` shows what still names the original owner. Only this section, the arxitect
 plugin and the license should be left. The license has to keep that name, and you can add yours.

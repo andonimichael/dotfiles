@@ -14,17 +14,17 @@ checkout under review. The main checkout stays on `main`.
 
 Worktrees live in `~/code/projects/worktrees/<repository>-worktrees/<topic>`. These shell commands manage them:
 
-| Command                        | Does                                                                   |
-| ------------------------------ | ---------------------------------------------------------------------- |
-| `gwa <topic>`                  | Creates the worktree if needed, installs the project and moves into it |
-| `rexw <topic>`, `rexc <topic>` | Open the worktree in a new Rex session, without and with Claude        |
-| `gwo <topic>`, `gwo main`      | Moves into a worktree that exists, or into the main checkout           |
-| `gwo`                          | Picks one of them from a list                                          |
-| `claudew`                      | Starts Claude in the main checkout with access to all its worktrees    |
-| `zd <project>`, `zd .`         | Opens a project and its worktrees together in Zed                      |
-| `zd`                           | Picks the project from a list                                          |
-| `gwl`, `gwp`                   | List worktrees and clean up after deleted ones                         |
-| `gwrm <topic>`                 | Removes the worktree, then the branch once its pull request is merged  |
+| Command                   | Does                                                                        |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `gwa <topic>`             | Creates the worktree if needed, installs the project and moves into it      |
+| `rexw <topic>`            | Creates the worktree if needed and starts Claude there in a new Rex session |
+| `gwo <topic>`, `gwo main` | Moves into a worktree that exists, or into the main checkout                |
+| `gwo`                     | Picks one of them from a list                                               |
+| `claudew`                 | Starts Claude in the main checkout with access to all its worktrees         |
+| `zd <project>`, `zd .`    | Opens a project and its worktrees together in Zed                           |
+| `zd`                      | Picks the project from a list                                               |
+| `gwl`, `gwp`              | List worktrees and clean up after deleted ones                              |
+| `gwrm <topic>`            | Removes the worktree, then the branch once its pull request is merged       |
 
 - **Install, never copy.** Package stores are shared, so installs are fast. Secrets come from Doppler.
 - **Add the port offset.** Each worktree sets `WORKTREE_PORT_OFFSET`. Add it to every default port so that servers in

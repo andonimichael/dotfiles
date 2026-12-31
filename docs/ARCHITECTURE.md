@@ -444,22 +444,21 @@ hides that folder. Zed only creates worktrees inside or beside a repository, so 
 
 ### Worktree Commands
 
-| Command                      | Does                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------- |
-| `gwa <name>`                 | Moves into the worktree, and creates it first if needed                         |
-| `rexw <name>`, `rexc <name>` | Open the worktree in a new session of the Rex terminal, without and with Claude |
-| `gwo <name>`, `gwo main`     | Moves into a worktree that exists, or into the main checkout                    |
-| `gwo`                        | Picks one of them from a list                                                   |
-| `gwrm <name>`                | Removes the worktree, then its branch once the pull request is merged           |
-| `claudew`                    | Starts Claude in the main checkout with access to all its worktrees             |
-| `zd <project>`, `zd .`       | Opens a project and its worktrees together in Zed                               |
-| `zd`                         | Picks the project from a list                                                   |
+| Command                  | Does                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `gwa <name>`             | Moves into the worktree, and creates it first if needed                                     |
+| `rexw <name>`            | Creates the worktree if needed and starts Claude there in a new session of the Rex terminal |
+| `gwo <name>`, `gwo main` | Moves into a worktree that exists, or into the main checkout                                |
+| `gwo`                    | Picks one of them from a list                                                               |
+| `gwrm <name>`            | Removes the worktree, then its branch once the pull request is merged                       |
+| `claudew`                | Starts Claude in the main checkout with access to all its worktrees                         |
+| `zd <project>`, `zd .`   | Opens a project and its worktrees together in Zed                                           |
+| `zd`                     | Picks the project from a list                                                               |
 
 `gwa` reuses the branch `<username>/<name>` if it exists here or on GitHub, and otherwise starts it from a fresh
 `origin/main`. It then installs the project's mise tools and runs its `install` task, or pnpm and uv if it has none.
 Installing beats copying, because both keep one shared store and new installs are fast and small. It also links the
-private Claude files of the main checkout. `rexc` opens an interactive shell, because mise only loads the project's
-tools in one.
+private Claude files of the main checkout.
 
 A new branch tracks `origin/main`, so `git status` counts its commits ahead of `main`, `git pull` rebases onto `main`
 and `git diff @{upstream}` shows the whole change. A push still goes to a branch with its own name, because of
@@ -468,7 +467,8 @@ and `git diff @{upstream}` shows the whole change. A push still goes to a branch
 `claudew` keeps one conversation going across worktrees, while plain `claude` stays in the current folder. It passes its
 arguments on, so `claudew --continue` resumes the last conversation of the main checkout. Claude forgets the added
 folder when it resumes, so plain `claude --continue` would lose access. Claude does not load the `CLAUDE.md` of a
-worktree in this mode.
+worktree in this mode. `rexw` is for a separate conversation about one
+task, and also passes on what follows the name.
 
 `gwa` stops in these cases.
 
