@@ -82,7 +82,13 @@ gwa() {
 }
 
 claudew() {
-    gwa "$1" && claude
+    local main_checkout repository_worktrees
+    main_checkout=$(_find_main_checkout) || return
+    repository_worktrees=$(_get_repository_worktrees "$main_checkout") || return
+
+    mkdir -p "$repository_worktrees" || return
+    # --add-dir takes every word after it as a folder, so it comes last.
+    (cd "$main_checkout" && claude "$@" --add-dir "$repository_worktrees")
 }
 
 rexw() {
