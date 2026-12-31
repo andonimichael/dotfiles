@@ -823,7 +823,6 @@ configure_system() {
     start_step 'System settings'
     offer_touch_id_for_sudo
     offer_firewall
-    offer_tailscale
     offer_time_machine
 }
 
@@ -852,23 +851,6 @@ offer_firewall() {
     else
         offer_with_sudo 'Turn on stealth mode, so this Mac does not answer strangers on the network? This uses sudo.' \
             'Stealth mode' "$firewall" --setstealthmode on || true
-    fi
-}
-
-offer_tailscale() {
-    if [[ ! -d /opt/homebrew/opt/tailscale ]]; then
-        return
-    fi
-
-    if [[ ! -e /Library/LaunchDaemons/sh.brew.tailscale.plist && ! -e /Library/LaunchDaemons/homebrew.mxcl.tailscale.plist ]]; then
-        offer_with_sudo 'Start Tailscale with this Mac? This uses sudo.' 'Tailscale at startup' \
-            /opt/homebrew/bin/brew services start tailscale || return 0
-    fi
-
-    if tailscale status &>/dev/null; then
-        echo 'Tailscale is connected.'
-    elif confirm 'Sign in to Tailscale? It prints a link to open in your browser.'; then
-        tailscale up || unfinished_steps+=('Tailscale is not connected. Run tailscale up.')
     fi
 }
 
@@ -920,6 +902,7 @@ offer_backup_removal() {
 print_manual_steps() {
     start_step 'By hand'
     echo '- Log out and back in to use the new settings.'
+    echo '- Open Tailscale and sign in.'
     echo '- Choose a Time Machine disk in System Settings, if this Mac has none.'
     echo '- Trust ~/code/projects in Zed and VS Code when they ask.'
     if [[ "$SHELL" != */zsh ]]; then

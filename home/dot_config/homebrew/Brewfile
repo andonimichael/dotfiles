@@ -55,7 +55,6 @@ brew 'pscale'
 cask 'session-manager-plugin'
 brew 'stripe/stripe-cli/stripe', trusted: true
 brew 'supabase'
-brew 'tailscale'
 
 # Databases
 brew 'postgresql@18', link: true
@@ -90,6 +89,7 @@ cask 'dbeaver-community'
 cask 'ngrok'
 cask 'rex-app'
 cask 'secretive'
+cask 'tailscale-app'
 
 # Documents
 cask 'adobe-acrobat-reader'

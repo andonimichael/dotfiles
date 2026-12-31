@@ -232,14 +232,14 @@ check_github_key() {
 }
 
 check_tailscale() {
-    if [[ ! -d /opt/homebrew/opt/tailscale ]]; then
+    if [[ ! -d /Applications/Tailscale.app ]]; then
         return
     fi
 
-    if [[ -e /Library/LaunchDaemons/sh.brew.tailscale.plist || -e /Library/LaunchDaemons/homebrew.mxcl.tailscale.plist ]]; then
-        report_success 'Tailscale starts with this Mac.'
+    if pgrep -xq Tailscale; then
+        report_success 'Tailscale is running.'
     else
-        report_problem 'Tailscale does not start with this Mac. Run sudo brew services start tailscale, then tailscale up.'
+        report_problem 'Tailscale is not running. Open the app and sign in.'
     fi
 }
 

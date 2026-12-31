@@ -271,6 +271,7 @@ Most entries explain themselves. These do not.
 | colima and container                     | colima provides the Docker API and Compose that tools such as Supabase need. Apple's `container` runs single containers |
 | mactex-no-gui                            | The full TeX Live without the Mac apps, because I edit LaTeX in VS Code                                                 |
 | typst                                    | A modern alternative to LaTeX for new documents                                                                         |
+| tailscale-app                            | The formula would run as root from a folder that every program of the user can change. The app avoids that              |
 | asimov                                   | Keeps build folders out of [backups](#backups)                                                                          |
 | font-symbols-only-nerd-font              | Icons for command-line tools. Editors use it when the coding font has no icon, so the coding font needs no patched copy |
 | font-inter, font-sf-pro and font-sf-mono | Typefaces for web design, and for app designs that match iOS                                                            |
@@ -694,8 +695,8 @@ Screenshots and screen recordings go to `~/Documents/screenshots`, which keeps p
 ### Services
 
 [Postgres and Redis](../home/.chezmoiscripts/run_onchange_after_60-services.sh.tmpl) start at login, unless something
-else uses their port. macOS would otherwise restart them forever. Tailscale starts with the Mac. That needs `sudo`, so
-the [setup](#setting-up-a-mac) asks first. Ollama starts only when you run `svc start ollama`.
+else uses their port. macOS would otherwise restart them forever. Ollama starts only when you run
+`svc start ollama`.
 
 colima starts by hand and stays small. A [template](../home/dot_colima/_templates/default.yaml) sets the size of new
 instances and never changes an existing one. It repeats some of colima's defaults, because colima treats a missing

@@ -34,6 +34,7 @@ in its new folder.
 These steps stay with you:
 
 - Log out and back in once the script is done.
+- Open Tailscale and sign in.
 - Choose a Time Machine disk in System Settings.
 - Trust `~/code/projects` in Zed and VS Code.
 
@@ -78,8 +79,8 @@ To run no script, follow these steps:
     chezmoi apply
     ```
 
-7. Log out and back in, then run `mise run doctor`. It lists what is still missing, such as the firewall and
-   Tailscale. This turns on Touch ID for `sudo`:
+7. Log out and back in, then run `mise run doctor`. It lists what is still missing, such as the firewall.
+   Open Tailscale and sign in. This turns on Touch ID for `sudo`:
 
     ```sh
     sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
