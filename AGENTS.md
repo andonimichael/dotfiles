@@ -18,6 +18,8 @@ Read it before you change anything, and ask before you depart from it.
     env -i HOME="$temporary_home" "$chezmoi" apply --source "$PWD" --exclude scripts
     ```
 
+- **Never render templates you have not read.** A template can run commands as your user, even in a dry run with a
+  temporary home. Test changes from other people in a container.
 - **Treat linked files as live.** chezmoi links plain files into the home directory, so an edit in the main checkout
   takes effect at once. Work in a worktree.
 - **Never add secrets.** This includes tokens, keys, recovery codes and app settings that contain them.
