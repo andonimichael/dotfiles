@@ -79,13 +79,16 @@ removes_worktree() {
         gwo main
         [[ "$PWD" == ~/code/projects/app ]]
         gwo topic
-        [[ "$PWD" == ~/code/projects/worktrees/app/topic ]]
+        [[ "$PWD" == ~/code/projects/worktrees/app-worktrees/topic ]]
         if gwo missing || gwa main; then echo "gwo or gwa took a wrong name."; exit 1; fi
         touch .env
         if gwrm topic; then echo "gwrm deleted a personal file."; exit 1; fi
         rm .env
         gwrm topic
-        [[ ! -e ~/code/projects/worktrees/app/topic ]]'
+        [[ ! -e ~/code/projects/worktrees/app-worktrees/topic ]]
+        gwa nested/topic
+        gwrm nested/topic
+        [[ -d ~/code/projects/worktrees/app-worktrees && ! -e ~/code/projects/worktrees/app-worktrees/nested ]]'
 }
 
 # ec2-set-up sends the script the same way.

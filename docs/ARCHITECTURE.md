@@ -410,8 +410,10 @@ stranger's branch run code as soon as it is checked out. These rules are setting
 │   ├── professional/store/
 │   ├── <product>/               a product with several repositories
 │   └── worktrees/
-│       ├── my-app/payments/     branch <username>/payments
-│       └── store/checkout/
+│       ├── my-app-worktrees/
+│       │   └── payments/        branch <username>/payments
+│       └── store-worktrees/
+│           └── checkout/
 └── reference/                   other people's code, for reading, never trusted
 ```
 
@@ -423,7 +425,8 @@ a change of owner moves nothing. A fork starts in `reference` and moves to `proj
 A worktree is a second checkout of the same repository. Each task gets its own worktree and branch, so several agents
 can work at once and none of them touches the checkout under review.
 
-They live in `~/code/projects/worktrees/<repository>/<name>`.
+They live in `~/code/projects/worktrees/<repository>-worktrees/<name>`. Zed shows only the last folder name, so the ending
+tells the worktrees from the main checkout.
 
 - **No agent owns the folder.** A folder such as `.claude/worktrees/` ties a Git feature to one tool.
 - **Worktrees stay apart from the main checkout.** Many tools also search the folders above the one they run in. In a
@@ -463,12 +466,13 @@ and `git diff @{upstream}` shows the whole change. A push still goes to a branch
 `gwa` stops in these cases.
 
 - **The repository is outside `~/code/projects`.** Its worktree would land in the trusted folder.
-- **The folder belongs to another repository.** Two repositories with the same name share `worktrees/<repository>/`.
+- **The folder belongs to another repository.** Two repositories with the same name share
+  `worktrees/<repository>-worktrees/`.
 - **The worktree would sit inside another one,** such as `payments/api` when `payments` exists.
 
 `gwrm` refuses to lose work. It stops for uncommitted changes, for commits outside a branch and for ignored personal
 files such as `.env`. Merging by rebase changes the commit hashes, so it asks GitHub which commit was merged and deletes
-the branch only when nothing newer is on it.
+the branch only when nothing newer is on it. The folder of the repository stays, because Zed may have it open.
 
 ### Ports
 
